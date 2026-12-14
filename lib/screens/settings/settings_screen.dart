@@ -1,0 +1,474 @@
+// ignore_for_file: deprecated_member_use
+
+import 'package:flutter/material.dart';
+import '../../core/constants/app_colors.dart';
+import '../my_library/my_library_screen.dart';
+
+/// Settings screen for app configuration and preferences.
+class SettingsScreen extends StatefulWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  String _selectedTheme = 'Light';
+  String _defaultLength = 'Medium';
+  String _outputStyle = 'Bullets';
+  String _language = 'English';
+  String _fontSize = 'Medium';
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        title: const Text(
+          'Settings',
+          style: TextStyle(
+            color: AppColors.mainText,
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: AppColors.mainText),
+          onPressed: () => Navigator.pop(context),
+        ),
+      ),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // APPEARANCE Section
+              _buildSectionTitle('APPEARANCE'),
+              const SizedBox(height: 12),
+              _buildSettingCard(
+                label: 'Theme',
+                options: ['Light', 'Dark', 'System'],
+                selectedValue: _selectedTheme,
+                onChanged: (value) {
+                  setState(() => _selectedTheme = value);
+                },
+              ),
+              const SizedBox(height: 24),
+              // SUMMARY PREFERENCES Section
+              _buildSectionTitle('SUMMARY PREFERENCES'),
+              const SizedBox(height: 12),
+              _buildSettingCard(
+                label: 'Default Length',
+                options: ['Short', 'Medium', 'Detailed'],
+                selectedValue: _defaultLength,
+                onChanged: (value) {
+                  setState(() => _defaultLength = value);
+                },
+              ),
+              const SizedBox(height: 12),
+              _buildSettingCard(
+                label: 'Output Style',
+                options: ['Bullets', 'Paragraph', 'Takeaways'],
+                selectedValue: _outputStyle,
+                onChanged: (value) {
+                  setState(() => _outputStyle = value);
+                },
+              ),
+              const SizedBox(height: 12),
+              _buildSettingCard(
+                label: 'Language',
+                options: ['English'],
+                selectedValue: _language,
+                onChanged: (value) {
+                  setState(() => _language = value);
+                },
+              ),
+              const SizedBox(height: 24),
+              // READING PREFERENCES Section
+              _buildSectionTitle('READING PREFERENCES'),
+              const SizedBox(height: 12),
+              _buildSettingCard(
+                label: 'Font Size',
+                options: ['Small', 'Medium', 'Large'],
+                selectedValue: _fontSize,
+                onChanged: (value) {
+                  setState(() => _fontSize = value);
+                },
+              ),
+              const SizedBox(height: 24),
+              // STORAGE Section
+              _buildSectionTitle('STORAGE'),
+              const SizedBox(height: 12),
+              _buildStorageCard(),
+              const SizedBox(height: 24),
+              // ABOUT APP Section
+              _buildSectionTitle('ABOUT APP'),
+              const SizedBox(height: 12),
+              _buildAboutCard(),
+              const SizedBox(height: 24),
+              // CLEAR ALL DATA Section
+              Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF2F2),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: const Color(0xFFFFCDCD),
+                    width: 1,
+                  ),
+                ),
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Clear all history?',
+                      style: TextStyle(
+                        color: AppColors.error,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'This will permanently delete all 5 saved summaries from your device.',
+                      style: TextStyle(
+                        color: AppColors.secondaryText,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    ElevatedButton(
+                      onPressed: () {
+                        _showClearHistoryDialog();
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.error,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
+                      ),
+                      child: const Text(
+                        'Clear History',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+            ],
+          ),
+        ),
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: 2,
+        backgroundColor: Colors.white,
+        type: BottomNavigationBarType.fixed,
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home_outlined),
+            label: 'Home',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.bookmark_outlined),
+            label: 'My Library',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.settings_outlined),
+            label: 'Settings',
+          ),
+        ],
+        onTap: (index) {
+          if (index == 0) {
+            Navigator.of(context).pushNamedAndRemoveUntil(
+              '/home',
+              (route) => false,
+            );
+          } else if (index == 1) {
+            Navigator.of(context).push(
+              MaterialPageRoute(builder: (context) => const MyLibraryScreen()),
+            );
+          }
+        },
+      ),
+    );
+  }
+
+  Widget _buildSectionTitle(String title) {
+    return Text(
+      title,
+      style: const TextStyle(
+        color: AppColors.primary,
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.5,
+      ),
+    );
+  }
+
+  Widget _buildSettingCard({
+    required String label,
+    required List<String> options,
+    required String selectedValue,
+    required Function(String) onChanged,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: const Color(0xFFE2E8F0),
+          width: 1,
+        ),
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              color: AppColors.mainText,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: options
+                .map((option) => ChoiceChip(
+                      label: Text(option),
+                      selected: selectedValue == option,
+                      onSelected: (selected) {
+                        if (selected) {
+                          onChanged(option);
+                        }
+                      },
+                      backgroundColor: Colors.white,
+                      selectedColor: AppColors.primary,
+                      labelStyle: TextStyle(
+                        color: selectedValue == option
+                            ? Colors.white
+                            : AppColors.mainText,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      side: BorderSide(
+                        color: selectedValue == option
+                            ? AppColors.primary
+                            : const Color(0xFFE2E8F0),
+                        width: 1,
+                      ),
+                    ))
+                .toList(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStorageCard() {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: const Color(0xFFE2E8F0),
+          width: 1,
+        ),
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Local Storage Usage',
+                style: TextStyle(
+                  color: AppColors.mainText,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Text(
+                '1.2 MB • 5 notes',
+                style: const TextStyle(
+                  color: AppColors.secondaryText,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: 0.3,
+              minHeight: 8,
+              backgroundColor: const Color(0xFFE2E8F0),
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                AppColors.primary,
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          ElevatedButton(
+            onPressed: () {},
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFF0F4FF),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 10,
+              ),
+            ),
+            child: const Text(
+              'Clear History',
+              style: TextStyle(
+                color: AppColors.primary,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAboutCard() {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: const Color(0xFFE2E8F0),
+          width: 1,
+        ),
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Version',
+                style: TextStyle(
+                  color: AppColors.mainText,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Text(
+                'v1.4.0',
+                style: const TextStyle(
+                  color: AppColors.secondaryText,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          GestureDetector(
+            onTap: () {},
+            child: const Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Privacy Policy',
+                  style: TextStyle(
+                    color: AppColors.mainText,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                Icon(
+                  Icons.arrow_forward_ios,
+                  size: 16,
+                  color: AppColors.secondaryText,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          GestureDetector(
+            onTap: () {},
+            child: const Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'About NoteAI',
+                  style: TextStyle(
+                    color: AppColors.mainText,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                Icon(
+                  Icons.arrow_forward_ios,
+                  size: 16,
+                  color: AppColors.secondaryText,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showClearHistoryDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Clear History?'),
+        content: const Text(
+          'This will permanently delete all saved summaries. This action cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context);
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('History cleared successfully'),
+                  backgroundColor: AppColors.success,
+                ),
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error,
+            ),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+  }
+}

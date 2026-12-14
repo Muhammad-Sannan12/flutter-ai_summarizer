@@ -4,171 +4,172 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 
 /// Onboarding screen for new users.
-/// Introduces NoteAI features and guides users to the main app.
-class OnboardingScreen extends StatelessWidget {
+/// Introduces NoteAI features with carousel navigation.
+class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.of(context).size.height;
-    final screenWidth = MediaQuery.of(context).size.width;
+  State<OnboardingScreen> createState() => _OnboardingScreenState();
+}
 
+class _OnboardingScreenState extends State<OnboardingScreen> {
+  int _currentPage = 0;
+  late PageController _pageController;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController();
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SingleChildScrollView(
+      backgroundColor: Colors.white,
+      body: SafeArea(
         child: Column(
           children: [
-            // Top decorative section with gradient background
-            Container(
-              width: screenWidth,
-              height: screenHeight * 0.35,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    AppColors.primary,
-                    AppColors.primary.withOpacity(0.7),
-                  ],
-                ),
-                borderRadius: const BorderRadius.only(
-                  bottomLeft: Radius.circular(32),
-                  bottomRight: Radius.circular(32),
-                ),
-              ),
-              child: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    // Large icon illustration
-                    Container(
-                      width: 120,
-                      height: 120,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.2),
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                      child: const Icon(
-                        Icons.flash_on,
-                        size: 60,
-                        color: Colors.white,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    const Text(
-                      'Smart Summarization',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            // Content section
+            // Header with logo and skip
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // Main heading
-                  const Text(
-                    'Welcome to NoteAI',
-                    style: TextStyle(
-                      color: AppColors.mainText,
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  // Description
-                  const Text(
-                    'Transform your notes into concise summaries with AI-powered intelligence. Save time and stay organized.',
-                    style: TextStyle(
-                      color: AppColors.secondaryText,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w400,
-                      height: 1.6,
-                    ),
-                  ),
-                  const SizedBox(height: 40),
-                  // Features list
-                  _buildFeatureItem(
-                    icon: Icons.bolt,
-                    title: 'Lightning Fast',
-                    description: 'Get summaries in seconds, not minutes',
-                  ),
-                  const SizedBox(height: 20),
-                  _buildFeatureItem(
-                    icon: Icons.check_circle_outline,
-                    title: 'Accurate Results',
-                    description: 'AI-powered summarization that keeps key information',
-                  ),
-                  const SizedBox(height: 20),
-                  _buildFeatureItem(
-                    icon: Icons.lock,
-                    title: 'Private & Secure',
-                    description: 'Your notes stay private and are never stored',
-                  ),
-                  const SizedBox(height: 48),
-                  // Get Started button
-                  SizedBox(
-                    width: double.infinity,
-                    height: 56,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.of(context).pushReplacementNamed('/home');
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        elevation: 2,
-                      ),
-                      child: const Text(
-                        'Get Started',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.3,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  // Skip button
-                  SizedBox(
-                    width: double.infinity,
-                    height: 48,
-                    child: OutlinedButton(
-                      onPressed: () {
-                        Navigator.of(context).pushReplacementNamed('/home');
-                      },
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.primary,
-                        side: const BorderSide(
+                  Row(
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
                           color: AppColors.primary,
-                          width: 2,
+                          borderRadius: BorderRadius.circular(8),
                         ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                        child: const Icon(
+                          Icons.import_contacts,
+                          size: 20,
+                          color: Colors.white,
                         ),
                       ),
-                      child: const Text(
-                        'Skip',
+                      const SizedBox(width: 8),
+                      const Text(
+                        'NoteAI',
                         style: TextStyle(
-                          fontSize: 16,
+                          color: AppColors.mainText,
+                          fontSize: 18,
                           fontWeight: FontWeight.w600,
                         ),
+                      ),
+                    ],
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      Navigator.of(context).pushReplacementNamed('/home');
+                    },
+                    child: const Text(
+                      'Skip',
+                      style: TextStyle(
+                        color: AppColors.secondaryText,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),
                 ],
+              ),
+            ),
+            // Page view
+            Expanded(
+              child: PageView(
+                controller: _pageController,
+                onPageChanged: (int page) {
+                  setState(() {
+                    _currentPage = page;
+                  });
+                },
+                children: [
+                  _buildOnboardingPage(
+                    icon: Icons.description_outlined,
+                    title: 'Simplify Your Notes.',
+                    description:
+                        'Turn dense lecture transcripts, textbook chapters, and long articles into clear, scannable study notes in seconds.',
+                    illustrationColor: const Color(0xFFF0F4FF),
+                  ),
+                  _buildOnboardingPage(
+                    icon: Icons.flash_on,
+                    title: 'Save Your Time.',
+                    description:
+                        'Get intelligent summaries that capture the essence of your content without losing important details.',
+                    illustrationColor: const Color(0xFFFFF5F0),
+                  ),
+                  _buildOnboardingPage(
+                    icon: Icons.bookmark,
+                    title: 'Study Smarter.',
+                    description:
+                        'Access your saved summaries anytime, organize by subject, and focus on what truly matters.',
+                    illustrationColor: const Color(0xFFF0FFF5),
+                  ),
+                ],
+              ),
+            ),
+            // Dots indicator
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(
+                  3,
+                  (index) => Container(
+                    width: _currentPage == index ? 24 : 8,
+                    height: 8,
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    decoration: BoxDecoration(
+                      color: _currentPage == index
+                          ? AppColors.primary
+                          : const Color(0xFFE2E8F0),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            // Next button
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+              child: SizedBox(
+                width: double.infinity,
+                height: 56,
+                child: ElevatedButton(
+                  onPressed: () {
+                    if (_currentPage == 2) {
+                      Navigator.of(context).pushReplacementNamed('/home');
+                    } else {
+                      _pageController.nextPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeInOut,
+                      );
+                    }
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: const Text(
+                    'Next',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
               ),
             ),
           ],
@@ -177,57 +178,56 @@ class OnboardingScreen extends StatelessWidget {
     );
   }
 
-  /// Builds a feature item with icon, title, and description
-  Widget _buildFeatureItem({
+  Widget _buildOnboardingPage({
     required IconData icon,
     required String title,
     required String description,
+    required Color illustrationColor,
   }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Icon container
-        Container(
-          width: 48,
-          height: 48,
-          decoration: BoxDecoration(
-            color: AppColors.primary.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(12),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          // Illustration area
+          Container(
+            width: 200,
+            height: 200,
+            decoration: BoxDecoration(
+              color: illustrationColor,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Icon(
+              icon,
+              size: 80,
+              color: AppColors.primary,
+            ),
           ),
-          child: Icon(
-            icon,
-            color: AppColors.primary,
-            size: 24,
+          const SizedBox(height: 40),
+          // Title
+          Text(
+            title,
+            style: const TextStyle(
+              color: AppColors.mainText,
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+            ),
+            textAlign: TextAlign.center,
           ),
-        ),
-        const SizedBox(width: 16),
-        // Text content
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  color: AppColors.mainText,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                description,
-                style: const TextStyle(
-                  color: AppColors.secondaryText,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w400,
-                  height: 1.5,
-                ),
-              ),
-            ],
+          const SizedBox(height: 12),
+          // Description
+          Text(
+            description,
+            style: const TextStyle(
+              color: AppColors.secondaryText,
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+              height: 1.6,
+            ),
+            textAlign: TextAlign.center,
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
