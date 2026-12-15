@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
+import '../../services/database_service.dart';
 import '../my_library/my_library_screen.dart';
 
 /// Settings screen for app configuration and preferences.
@@ -330,7 +331,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: 16),
           ElevatedButton(
-            onPressed: () {},
+            onPressed: _showClearHistoryDialog,
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFF0F4FF),
               shape: RoundedRectangleBorder(
@@ -453,14 +454,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('History cleared successfully'),
-                  backgroundColor: AppColors.success,
-                ),
-              );
+              try {
+                await DatabaseService.instance.deleteAllSummaries();
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('History cleared successfully'),
+                    backgroundColor: AppColors.success,
+                  ),
+                );
+              } catch (error) {
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Could not clear history: $error')),
+                );
+              }
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.error,

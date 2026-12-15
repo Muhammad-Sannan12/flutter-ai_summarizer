@@ -19,7 +19,7 @@ void main() {
 
     // Verify that the splash screen is displayed with NoteAI text
     expect(find.text('NoteAI'), findsOneWidget);
-    expect(find.text('Smart Notes Summarizer'), findsOneWidget);
+    expect(find.text('Understand more. Study smarter.'), findsOneWidget);
   });
 
   testWidgets('Navigation from onboarding to home works', (WidgetTester tester) async {
@@ -30,14 +30,18 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 3));
 
     // Verify onboarding screen is displayed
-    expect(find.text('Welcome to NoteAI'), findsOneWidget);
+    expect(find.text('Simplify Your Notes.'), findsOneWidget);
 
-    // Tap the "Get Started" button
+    // Advance through the onboarding pages.
+    await tester.tap(find.byType(ElevatedButton).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(ElevatedButton).first);
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(ElevatedButton).first);
     await tester.pumpAndSettle();
 
     // Verify home screen is displayed
-    expect(find.text('Welcome back!'), findsOneWidget);
+    expect(find.text('Ready to study?'), findsOneWidget);
   });
 }
 

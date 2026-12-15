@@ -3,12 +3,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/constants/app_colors.dart';
-import '../processing/processing_screen.dart';
+import '../../models/summary.dart';
+import '../../services/database_service.dart';
 
 /// Summary Result screen displaying the generated summary with key points.
 /// Allows users to save or copy the summary.
 class SummaryResultScreen extends StatefulWidget {
-  final GeneratedSummary summary;
+  final Summary summary;
 
   const SummaryResultScreen({
     super.key,
@@ -21,24 +22,36 @@ class SummaryResultScreen extends StatefulWidget {
 
 class _SummaryResultScreenState extends State<SummaryResultScreen> {
   bool _isSaved = false;
+  bool _isSaving = false;
   bool _showCopyFeedback = false;
 
-  void _handleSave() {
-    setState(() {
-      _isSaved = !_isSaved;
-    });
+  @override
+  void initState() {
+    super.initState();
+    _isSaved = widget.summary.id != null;
+  }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          _isSaved ? 'Summary saved successfully' : 'Summary removed',
+  Future<void> _handleSave() async {
+    if (_isSaving || _isSaved) return;
+    setState(() => _isSaving = true);
+    try {
+      await DatabaseService.instance.insertSummary(widget.summary);
+      if (!mounted) return;
+      setState(() {
+        _isSaved = true;
+        _isSaving = false;
+      });
+      Navigator.of(context).pushNamed('/save_confirmation', arguments: widget.summary);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _isSaving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not save summary: $error'),
+          backgroundColor: AppColors.error,
         ),
-        duration: const Duration(seconds: 2),
-        backgroundColor: _isSaved
-            ? AppColors.success
-            : Colors.grey[700],
-      ),
-    );
+      );
+    }
   }
 
   void _handleCopy() {
@@ -69,9 +82,10 @@ class _SummaryResultScreenState extends State<SummaryResultScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final reductionPercentage =
-        ((widget.summary.originalWordCount - widget.summary.summaryWordCount) /
-                widget.summary.originalWordCount *
+    final reductionPercentage = widget.summary.originalWordCount == 0
+        ? 0
+        : ((widget.summary.originalWordCount - widget.summary.summaryWordCount) /
+                    widget.summary.originalWordCount *
                 100)
             .toInt();
 
@@ -236,7 +250,7 @@ class _SummaryResultScreenState extends State<SummaryResultScreen> {
                           size: 20,
                         ),
                         label: Text(
-                          _isSaved ? 'Saved' : 'Save',
+                          _isSaving ? 'Saving...' : (_isSaved ? 'Saved' : 'Save'),
                           style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                         style: ElevatedButton.styleFrom(

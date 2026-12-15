@@ -3,12 +3,19 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import '../create_summary/create_summary_screen.dart';
+import '../my_library/my_library_screen.dart';
+import '../settings/settings_screen.dart';
 
 /// Home dashboard where users can see their notes and summaries.
 /// Displays recent summaries and provides quick actions.
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -48,7 +55,9 @@ class HomeScreen extends StatelessWidget {
               Icons.tune,
               color: AppColors.mainText,
             ),
-            onPressed: () {},
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const SettingsScreen()),
+            ),
           ),
         ],
       ),
@@ -175,7 +184,9 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ),
                   TextButton(
-                    onPressed: () {},
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const MyLibraryScreen()),
+                    ),
                     child: const Text(
                       'View all',
                       style: TextStyle(
@@ -225,6 +236,26 @@ class HomeScreen extends StatelessWidget {
             label: 'Settings',
           ),
         ],
+        onTap: (index) {
+          if (index == 0) {
+            // Already on Home, do nothing
+            return;
+          } else if (index == 1) {
+            // Navigate to My Library
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => const MyLibraryScreen(),
+              ),
+            );
+          } else if (index == 2) {
+            // Navigate to Settings
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => const SettingsScreen(),
+              ),
+            );
+          }
+        },
       ),
     );
   }

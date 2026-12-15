@@ -3,23 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
-
-/// Sample generated summary data model
-class GeneratedSummary {
-  final String title;
-  final String summary;
-  final List<String> keyPoints;
-  final int originalWordCount;
-  final int summaryWordCount;
-
-  GeneratedSummary({
-    required this.title,
-    required this.summary,
-    required this.keyPoints,
-    required this.originalWordCount,
-    required this.summaryWordCount,
-  });
-}
+import '../../models/summary.dart';
 
 /// Processing screen shown while content is being summarized.
 /// Simulates AI processing with a loading animation.
@@ -79,7 +63,7 @@ class _ProcessingScreenState extends State<ProcessingScreen>
   }
 
   /// Generates sample summary data based on input
-  GeneratedSummary _generateSampleSummary() {
+  Summary _generateSampleSummary() {
     final wordCount = widget.inputText.split(' ').length;
     
     // Sample summaries based on length preference
@@ -101,9 +85,10 @@ class _ProcessingScreenState extends State<ProcessingScreen>
     final selectedSummary = sampleSummaries[widget.summaryLength] ??
         sampleSummaries['Medium']!;
 
-    return GeneratedSummary(
+    return Summary(
       title: 'Summarized Content',
-      summary: selectedSummary['summary'] as String,
+      originalText: widget.inputText,
+      summaryText: selectedSummary['summary'] as String,
       keyPoints: [
         'Main concept clearly identified and explained',
         'Supporting points organized logically',
@@ -111,8 +96,8 @@ class _ProcessingScreenState extends State<ProcessingScreen>
         'Content condensed while maintaining meaning',
         'Professional formatting applied',
       ],
-      originalWordCount: wordCount,
-      summaryWordCount: selectedSummary['wordCount'] as int,
+      summaryLength: widget.summaryLength,
+      createdAt: DateTime.now(),
     );
   }
 

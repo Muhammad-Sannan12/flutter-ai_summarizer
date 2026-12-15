@@ -2,12 +2,12 @@
 
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
-import '../processing/processing_screen.dart';
+import '../../models/summary.dart';
 
 /// Save Confirmation screen shown after user saves a summary.
 /// Allows user to view the summary or return to home.
 class SaveConfirmationScreen extends StatelessWidget {
-  final GeneratedSummary summary;
+  final Summary summary;
 
   const SaveConfirmationScreen({
     super.key,
@@ -152,7 +152,7 @@ class SaveConfirmationScreen extends StatelessWidget {
                     Column(
                       children: [
                         Text(
-                          '${((summary.originalWordCount - summary.summaryWordCount) / summary.originalWordCount * 100).toInt()}%',
+                          '${summary.originalWordCount == 0 ? 0 : ((summary.originalWordCount - summary.summaryWordCount) / summary.originalWordCount * 100).toInt()}%',
                           style: const TextStyle(
                             color: AppColors.mainText,
                             fontSize: 16,
@@ -238,8 +238,8 @@ class SaveConfirmationScreen extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    const Text(
-                      '\'Photosynthesis Basics\' is now available offline in your library.',
+                    Text(
+                      '\'${summary.title}\' is now available offline in your library.',
                       style: TextStyle(
                         color: AppColors.secondaryText,
                         fontSize: 13,

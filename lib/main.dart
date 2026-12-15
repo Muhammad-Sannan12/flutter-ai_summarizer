@@ -1,6 +1,9 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 import 'core/theme/app_theme.dart';
 import 'screens/splash/splash_screen.dart';
 import 'screens/onboarding/onboarding_screen.dart';
@@ -13,8 +16,14 @@ import 'screens/settings/settings_screen.dart';
 import 'screens/save_confirmation/save_confirmation_screen.dart';
 import 'screens/empty_library/empty_library_screen.dart';
 import 'screens/error/error_screen.dart';
+import 'models/summary.dart';
+import 'core/navigation/app_route_observer.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  if (kIsWeb) {
+    databaseFactory = databaseFactoryFfiWeb;
+  }
   runApp(const MyApp());
 }
 
@@ -28,6 +37,7 @@ class MyApp extends StatelessWidget {
       theme: AppTheme.lightTheme,
       home: const SplashScreen(),
       debugShowCheckedModeBanner: false,
+      navigatorObservers: [appRouteObserver],
       routes: {
         '/splash': (context) => const SplashScreen(),
         '/onboarding': (context) => const OnboardingScreen(),
@@ -41,7 +51,7 @@ class MyApp extends StatelessWidget {
         // Handle routes with arguments
         if (settings.name == '/summary_result') {
           final args = settings.arguments as dynamic;
-          if (args is GeneratedSummary) {
+          if (args is Summary) {
             return MaterialPageRoute(
               builder: (context) => SummaryResultScreen(summary: args),
             );
@@ -49,7 +59,7 @@ class MyApp extends StatelessWidget {
         }
         if (settings.name == '/save_confirmation') {
           final args = settings.arguments as dynamic;
-          if (args is GeneratedSummary) {
+          if (args is Summary) {
             return MaterialPageRoute(
               builder: (context) => SaveConfirmationScreen(summary: args),
             );
