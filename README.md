@@ -1,266 +1,262 @@
-# NoteAI - Flutter Smart Notes Summarizer
+# 📝 NoteAI – Flutter Smart Notes Summarizer
 
-**Status:** ✅ **PRODUCTION READY - ALL 12 SCREENS COMPLETE**
+**NoteAI** is a Flutter-based mobile application designed to help students and users create, organize, and manage summaries of their notes easily. The application provides a modern interface where users can enter text, select a summary length, view generated summaries, and save them in their personal library.
 
-A complete Flutter application for summarizing study notes with an intelligent AI-powered interface.
+The project focuses on making note management easier through a clean UI, simple navigation, and AI-powered summarization as a planned backend integration.
 
 ---
 
-## 🎯 Quick Start
+## 📱 Project Overview
+
+- **Project Name:** NoteAI – Flutter Smart Notes Summarizer
+- **Platform:** Android (Flutter-based)
+- **Framework:** Flutter
+- **Programming Language:** Dart
+- **UI Design:** Material 3
+- **Project Type:** University Group Project
+
+---
+
+## ✨ Key Features
+
+- Modern and user-friendly interface.
+- Splash screen and onboarding experience.
+- Home dashboard for quick access to features.
+- Create summaries from text input.
+- Character count for entered text.
+- Summary length options:
+  - Short
+  - Medium
+  - Detailed
+- Processing screen with loading animation.
+- Summary result screen.
+- Save summaries to the personal library.
+- Copy summary text.
+- Search saved summaries.
+- Filter summaries by category.
+- Mark summaries as favorites.
+- Settings and user preferences.
+- Empty states and error handling interfaces.
+
+---
+
+## 📲 12 Screens – Fully Implemented UI
+
+The application includes the following 12 screens:
+
+### 1. Onboarding Flow
+
+| # | Screen | Description |
+|---|---|---|
+| 1 | Splash Screen | Displays the app branding when the application starts. |
+| 2 | Onboarding | Three-page introduction explaining the app's features. |
+| 3 | Home Dashboard | Main dashboard providing access to application features. |
+
+### 2. Summary Creation
+
+| # | Screen | Description |
+|---|---|---|
+| 4 | Create Summary | Allows users to enter text and choose a summary length. |
+| 5 | Processing | Displays a processing animation while a summary is being prepared. |
+| 6 | Summary Result | Displays the generated summary and available actions. |
+
+### 3. Library & Management
+
+| # | Screen | Description |
+|---|---|---|
+| 7 | My Library | Displays saved summaries. |
+| 8 | Settings | Provides application preferences and settings. |
+| 9 | Save Confirmation | Confirms that a summary has been saved. |
+| 10 | Empty Library | Displays when the user has no saved summaries. |
+| 11 | No Search Results | Displays when a search returns no matching summaries. |
+| 12 | Error & Retry | Displays an error state with an option to retry. |
+
+**Total Screens: 12**
+
+---
+
+## 🛠️ Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Flutter | Cross-platform application development |
+| Dart | Application programming language |
+| Material 3 | Modern user interface design |
+| StatefulWidget | Managing interactive UI states |
+| Named Routes | Application navigation |
+| Bottom Navigation | Navigation between main sections |
+| AppColors | Centralized color management |
+| AppTheme | Application-wide theme configuration |
+| Local Storage | Saving and managing summary data |
+| Gemini API | Planned AI summarization backend integration |
+
+---
+
+## 🧠 AI Integration
+
+The project is designed to support Google's Gemini API for AI-powered text summarization.
+
+**Current development status:**
+- Frontend screens and UI: Implemented.
+- Navigation and UI interactions: Implemented.
+- Local summary management: Implemented.
+- Gemini API integration: Pending.
+- Live AI summarization: Not yet connected.
+
+Until the Gemini backend is integrated, the processing and summarization workflow may use simulated or sample data.
+
+---
+
+## 💾 Sample Data
+
+The application currently supports sample content for demonstrating its interface and functionality, including:
+
+- Sample saved summaries.
+- Summary statistics.
+- Favorite summaries.
+- Library filtering.
+- Settings preferences.
+- Processing simulation.
+
+---
+
+## 🚀 Getting Started
+
+Follow these steps to run the project on your computer.
+
+### Prerequisites
+
+Make sure you have installed:
+
+- Flutter SDK
+- Dart SDK
+- Android Studio or Visual Studio Code
+- Android SDK
+- A physical Android device or emulator
+
+### 1. Clone the Repository
 
 ```bash
-# Navigate to project
-cd "c:\Users\Hp\OneDrive\Desktop\Mobile app development\flutter-ai_summarizer"
+git clone https://github.com/Muhammad-Sannan12/flutter-ai_summarizer.git
+```
 
-# Run the app
+### 2. Open the Project Folder
+
+```bash
+cd flutter-ai_summarizer
+```
+
+### 3. Install Dependencies
+
+```bash
+flutter pub get
+```
+
+### 4. Check Flutter Setup
+
+```bash
+flutter doctor
+```
+
+### 5. Run the Application
+
+```bash
 flutter run
 ```
 
-**What you'll see:** App launches → Splash (2.5s) → Onboarding (3 pages) → Home Dashboard → All 12 screens ready to test!
-
 ---
 
-## 📱 12 Screens - Fully Implemented
+## 📂 Project Structure
 
-### **Onboarding Flow**
-1. **Splash Screen** - Branding with auto-navigate
-2. **Onboarding** - 3-page carousel introduction  
-3. **Home Dashboard** - Main hub with action card & stats
-
-### **Summary Creation**
-4. **Create Summary** - Text input with validation
-5. **Processing** - Animated loading (3s delay)
-6. **Summary Result** - Display with save/copy actions
-
-### **Library & Management**
-7. **My Library** - Saved summaries with search/filter
-8. **Settings** - Theme, preferences, storage, about
-9. **Save Confirmation** - Success confirmation
-10. **Empty Library** - Empty state messaging
-11. **No Search Results** - Search empty state
-12. **Error & Retry** - Error handling
-
----
-
-## ✨ Features
-
-### ✅ Working Features
-- ✅ Complete navigation system
-- ✅ Bottom navigation bar (3 tabs)
-- ✅ Text input with character count
-- ✅ Summary length selection (Short/Medium/Detailed)
-- ✅ Processing animation
-- ✅ Summary display with statistics
-- ✅ Save with confirmation
-- ✅ Copy to clipboard
-- ✅ Search functionality
-- ✅ Filter tabs (All, Recent, Favorites)
-- ✅ Favorite toggle
-- ✅ Settings preferences
-- ✅ Empty states
-- ✅ Error states
-
-### 📋 Sample Data Included
-- 4 summaries in My Library
-- Settings configuration
-- Storage information
-- Processing simulation
-
----
-
-## 🏗️ Project Structure
-
-```
-lib/
-├── main.dart                           # App entry point
-├── core/
-│   ├── constants/
-│   │   └── app_colors.dart            # Color palette
-│   └── theme/
-│       └── app_theme.dart             # Material 3 theme
-└── screens/
-    ├── splash/splash_screen.dart
-    ├── onboarding/onboarding_screen.dart
-    ├── home/home_screen.dart
-    ├── create_summary/create_summary_screen.dart
-    ├── processing/processing_screen.dart
-    ├── summary_result/summary_result_screen.dart
-    ├── my_library/my_library_screen.dart ✨ NEW
-    ├── settings/settings_screen.dart ✨ NEW
-    ├── save_confirmation/save_confirmation_screen.dart ✨ NEW
-    ├── empty_library/empty_library_screen.dart ✨ NEW
-    └── error/error_screen.dart ✨ NEW
+```text
+flutter-ai_summarizer/
+│
+├── android/
+├── ios/
+├── linux/
+├── macos/
+├── web/
+├── windows/
+│
+├── lib/
+│   ├── core/
+│   ├── models/
+│   ├── screens/
+│   ├── services/
+│   ├── widgets/
+│   └── main.dart
+│
+├── test/
+│
+├── assets/
+│
+├── pubspec.yaml
+├── pubspec.lock
+└── README.md
 ```
 
----
-
-## 🎨 Design System
-
-### Colors
-```
-Primary Blue: #4358D5
-Background: #F8FAFC
-Surface: #FFFFFF
-Main Text: #111827
-Secondary Text: #64748B
-Success: #16A34A
-Error: #DC2626
-```
-
-### Typography
-- Display: 32px, bold
-- Headline: 20px, 600 weight
-- Body: 14px, 400 weight
-- Caption: 12px, 400 weight
+*Note: The folder structure above provides a general overview. Actual folders may vary according to the current project implementation.*
 
 ---
 
 ## 🧪 Testing
 
-### Build Status
-```
-✅ Flutter Analyze: No issues found!
-✅ Dependencies: Got dependencies!
-✅ Compilation: NO ERRORS
-```
+The following Flutter commands can be used to check the project:
 
-### Test Each Screen
-- [ ] Splash (auto-navigate after 2.5s)
-- [ ] Onboarding (3-page carousel)
-- [ ] Home (action card, stats, bottom nav)
-- [ ] Create Summary (text input, validation)
-- [ ] Processing (animation, 3s delay)
-- [ ] Summary Result (save, copy)
-- [ ] My Library (search, filter, favorites)
-- [ ] Settings (preferences, storage)
-- [ ] Save Confirmation (success message)
-- [ ] Empty Library (empty state)
-- [ ] No Search Results (search empty state)
-- [ ] Error Screen (error state)
-
----
-
-## 📚 Documentation
-
-Comprehensive guides included:
-
-1. **CURRENT_SITUATION.md** - Complete status overview
-2. **TEST_REPORT.md** - Detailed testing plan
-3. **TROUBLESHOOTING.md** - 20+ solutions for common issues
-4. **QUICK_START.md** - Commands and testing guide
-5. **WHAT_WAS_ADDED.md** - Details on 6 new screens
-6. **SCREENS_REFERENCE.md** - Visual layouts for all screens
-7. **IMPLEMENTATION_SUMMARY.md** - Technical overview
-8. **STATUS_REPORT.txt** - Quick reference
-
----
-
-## 🚀 Next Steps
-
-After testing the UI:
-
-1. **Add Persistence**
-   - Implement SQLite for saving summaries
-   - Store settings in SharedPreferences
-
-2. **Connect Real API**
-   - Replace 3s mock delay with Gemini API
-   - Handle real errors properly
-
-3. **Polish**
-   - Add more animations
-   - Add haptic feedback
-   - Improve error messages
-
-4. **Deploy**
-   - Build APK for Android
-   - Build IPA for iOS
-   - Submit to stores
-
----
-
-## ⚙️ Technical Stack
-
-- **Framework:** Flutter
-- **Language:** Dart
-- **UI Framework:** Material 3
-- **State Management:** StatefulWidget
-- **Navigation:** Named routes + bottom navigation
-- **Styling:** AppColors + AppTheme
-
----
-
-## ✅ Build Checklist
-
-Before shipping:
-
-- [ ] Run `flutter analyze` ✅ (No issues found!)
-- [ ] Run `flutter pub get` ✅ (Got dependencies!)
-- [ ] Test on Android ✅
-- [ ] Test on iOS ✅
-- [ ] Test all 12 screens ✅
-- [ ] Verify navigation works ✅
-- [ ] Check UI matches design ✅
-- [ ] Verify no overflow issues ✅
-
----
-
-## 🎯 Key Stats
-
-| Metric | Value |
-|--------|-------|
-| **Screens** | 12 (all complete) |
-| **Compilation Errors** | 0 |
-| **Routes** | 11 |
-| **Sample Summaries** | 4 |
-| **Color Palette** | 7 colors |
-| **Build Status** | ✅ Clean |
-| **Ready to Test** | ✅ Yes |
-
----
-
-## 📞 Troubleshooting
-
-**App won't compile?**
 ```bash
-flutter clean && flutter pub get && flutter run
+flutter analyze
 ```
 
-**Screen looks wrong?**
-- Check `flutter analyze` for errors
-- Verify all imports are correct
-- Run `flutter run -v` for verbose output
+```bash
+flutter test
+```
 
-**Navigation not working?**
-- Verify route is in `main.dart`
-- Check screen file exists
-- Verify class name is correct
+```bash
+flutter devices
+```
 
-See **TROUBLESHOOTING.md** for 20+ solutions!
+```bash
+flutter run
+```
 
 ---
 
-## 🎉 Summary
+## 👥 Project Team
 
-The NoteAI Flutter app is **fully implemented and ready for testing**:
+This project is developed collaboratively by the following four team members:
 
-✅ All 12 screens complete  
-✅ Zero compilation errors  
-✅ All navigation working  
-✅ Full design matching  
-✅ Sample data included  
-✅ Error handling in place  
+| # | Team Member |
+|---|---|
+| 1 | Sannan Sherzada |
+| 2 | Syed Mehran Ahmad |
+| 3 | M. Zaigham |
+| 4 | Marwa Ayaz |
 
-**Ready to ship!** 🚀
+---
+
+## 👨‍💻 Contribution & Development
+
+This is a collaborative university project. All team members contribute to the design, development, implementation, and improvement of the application.
+
+**Modification Attribution:** Modified by **Syed Mehran Ahmad**.
+
+---
+
+## 🔮 Future Improvements
+
+- Integrate Google Gemini API for real AI-powered summarization.
+- Improve summary accuracy and response quality.
+
+---
+
+## 📌 Project Status
+
+**Current Status:** Frontend UI and core application flow implemented.
+
+The application contains 12 screens and is prepared for further backend integration and testing.
 
 ---
 
 ## 📄 License
 
-University semester project - NoteAI
-
----
-
-**Made with ❤️ for smart studying**
-
-Run `flutter run` to get started!
+This project is developed for educational and academic purposes as part of a university group project.

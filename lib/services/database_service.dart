@@ -3,7 +3,7 @@ import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
-import '../models/summary.dart';
+import '../models/summary.dart' as app_model;
 
 class DatabaseService {
   DatabaseService._();
@@ -17,12 +17,13 @@ class DatabaseService {
 
   Future<Database> get database async {
     if (_database != null) return _database!;
-    // Android/iOS initialize sqflite automatically. Chrome needs the web
-    // factory explicitly registered before any global sqflite API is used.
+
     if (kIsWeb) {
       databaseFactory = databaseFactoryFfiWeb;
     }
+
     final databasePath = await getDatabasesPath();
+
     _database = await openDatabase(
       join(databasePath, _databaseName),
       version: _databaseVersion,
@@ -41,15 +42,16 @@ class DatabaseService {
         ''');
       },
     );
+
     return _database!;
   }
 
-  Future<int> insertSummary(Summary summary) async {
+  Future<int> insertSummary(app_model.Summary summary) async {
     final db = await database;
     return db.insert(summariesTable, summary.toMap());
   }
 
-  Future<List<Summary>> getSummaries({
+  Future<List<app_model.Summary>> getSummaries({
     String query = '',
     String filter = 'All',
   }) async {
@@ -62,6 +64,7 @@ class DatabaseService {
       final pattern = '%${query.trim()}%';
       whereArgs.addAll([pattern, pattern, pattern]);
     }
+
     if (filter == 'Favorites') {
       where.add('isFavorite = 1');
     }
@@ -72,24 +75,30 @@ class DatabaseService {
       whereArgs: whereArgs,
       orderBy: 'createdAt DESC',
     );
-    final summaries = rows.map(Summary.fromMap).toList();
+
+    final summaries = rows.map(app_model.Summary.fromMap).toList();
+
     if (filter == 'Recent') return summaries.take(10).toList();
+
     return summaries;
   }
 
-  Future<Summary?> getSummary(int id) async {
+  Future<app_model.Summary?> getSummary(int id) async {
     final db = await database;
+
     final rows = await db.query(
       summariesTable,
       where: 'id = ?',
       whereArgs: [id],
       limit: 1,
     );
-    return rows.isEmpty ? null : Summary.fromMap(rows.first);
+
+    return rows.isEmpty ? null : app_model.Summary.fromMap(rows.first);
   }
 
   Future<void> updateFavorite(int id, bool isFavorite) async {
     final db = await database;
+
     await db.update(
       summariesTable,
       {'isFavorite': isFavorite ? 1 : 0},
