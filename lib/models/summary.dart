@@ -23,19 +23,12 @@ class Summary {
   });
 
   factory Summary.fromMap(Map<String, Object?> map) {
-    final rawKeyPoints = map['keyPoints'];
-    final decodedKeyPoints = rawKeyPoints is String
-        ? jsonDecode(rawKeyPoints)
-        : rawKeyPoints;
-
     return Summary(
       id: map['id'] as int?,
       title: map['title'] as String? ?? 'Untitled Summary',
       originalText: map['originalText'] as String? ?? '',
       summaryText: map['summaryText'] as String? ?? '',
-      keyPoints: decodedKeyPoints is List
-          ? decodedKeyPoints.map((point) => point.toString()).toList()
-          : const [],
+      keyPoints: _decodeKeyPoints(map['keyPoints']),
       summaryLength: map['summaryLength'] as String? ?? 'Medium',
       createdAt: DateTime.tryParse(map['createdAt'] as String? ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
@@ -43,6 +36,23 @@ class Summary {
           ? map['isFavorite'] as bool
           : (map['isFavorite'] as int? ?? 0) == 1,
     );
+  }
+
+  static List<String> _decodeKeyPoints(Object? rawValue) {
+    if (rawValue == null) return const [];
+
+    Object? decoded = rawValue;
+    if (rawValue is String) {
+      if (rawValue.trim().isEmpty) return const [];
+      try {
+        decoded = jsonDecode(rawValue);
+      } on FormatException {
+        return const [];
+      }
+    }
+
+    if (decoded is! List) return const [];
+    return decoded.whereType<String>().toList(growable: false);
   }
 
   Map<String, Object?> toMap() {
@@ -59,8 +69,8 @@ class Summary {
     return map;
   }
 
-  Summary copyWith({bool? isFavorite}) => Summary(
-        id: id,
+  Summary copyWith({int? id, bool? isFavorite}) => Summary(
+        id: id ?? this.id,
         title: title,
         originalText: originalText,
         summaryText: summaryText,

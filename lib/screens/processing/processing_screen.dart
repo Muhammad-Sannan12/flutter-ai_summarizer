@@ -3,10 +3,9 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
-import '../../models/summary.dart';
+import '../../services/openai_service.dart';
 
-/// Processing screen shown while content is being summarized.
-/// Simulates AI processing with a loading animation.
+/// Processing screen shown while OpenAI generates a summary.
 class ProcessingScreen extends StatefulWidget {
   final String inputText;
   final String summaryLength;
@@ -25,12 +24,15 @@ class _ProcessingScreenState extends State<ProcessingScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _rotationAnimation;
+  late final OpenAIService _openAIService;
+  bool _isProcessing = false;
 
   @override
   void initState() {
     super.initState();
+    _openAIService = OpenAIService();
     _setupAnimation();
-    _simulateProcessing();
+    _generateSummary();
   }
 
   void _setupAnimation() {
@@ -44,65 +46,51 @@ class _ProcessingScreenState extends State<ProcessingScreen>
     );
   }
 
-  /// Simulates AI processing with a delay, then navigates to result
-  void _simulateProcessing() async {
-    await Future.delayed(const Duration(seconds: 3));
-    
-    if (mounted) {
-      // Generate sample summary based on input length
-      final summary = _generateSampleSummary();
-      
-      // Navigate to summary result
-      if (mounted) {
-        Navigator.of(context).pushReplacementNamed(
-          '/summary_result',
-          arguments: summary,
-        );
-      }
+  Future<void> _generateSummary() async {
+    if (_isProcessing) return;
+    _isProcessing = true;
+    try {
+      final summary = await _openAIService.summarize(
+        originalText: widget.inputText,
+        summaryLength: widget.summaryLength,
+      );
+      if (!mounted) return;
+      Navigator.of(context).pushReplacementNamed(
+        '/summary_result',
+        arguments: summary,
+      );
+    } on OpenAIServiceException catch (error) {
+      _showError(error.message);
+    } catch (_) {
+      _showError('Could not generate a summary. Please try again.');
     }
   }
 
-  /// Generates sample summary data based on input
-  Summary _generateSampleSummary() {
-    final wordCount = widget.inputText.split(' ').length;
-    
-    // Sample summaries based on length preference
-    final sampleSummaries = {
-      'Short': {
-        'summary': 'This is a concise summary of the provided text, capturing the main ideas in a brief and comprehensive manner. The key concepts have been extracted and presented in an easy-to-read format.',
-        'wordCount': (wordCount * 0.25).toInt(),
+  void _showError(String message) {
+    if (!mounted) return;
+    Navigator.of(context).pushReplacementNamed(
+      '/error',
+      arguments: {
+        'inputText': widget.inputText,
+        'summaryLength': widget.summaryLength,
+        'message': message,
+        'onRetry': () {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(
+              builder: (_) => ProcessingScreen(
+                inputText: widget.inputText,
+                summaryLength: widget.summaryLength,
+              ),
+            ),
+          );
+        },
       },
-      'Medium': {
-        'summary': 'This is a balanced summary that provides essential information while maintaining context. The text has been condensed to highlight the most important points, key arguments, and supporting details. This length is suitable for quick understanding without excessive detail.',
-        'wordCount': (wordCount * 0.50).toInt(),
-      },
-      'Detailed': {
-        'summary': 'This is a comprehensive summary that preserves most of the original content\'s nuance and detail. While condensed from the original, it maintains important context, examples, and explanations. This length is ideal for in-depth understanding and detailed review. The summary includes relevant supporting information and maintains the logical flow of the original text.',
-        'wordCount': (wordCount * 0.70).toInt(),
-      },
-    };
-
-    final selectedSummary = sampleSummaries[widget.summaryLength] ??
-        sampleSummaries['Medium']!;
-
-    return Summary(
-      title: 'Summarized Content',
-      originalText: widget.inputText,
-      summaryText: selectedSummary['summary'] as String,
-      keyPoints: [
-        'Main concept clearly identified and explained',
-        'Supporting points organized logically',
-        'Key takeaways highlighted for reference',
-        'Content condensed while maintaining meaning',
-        'Professional formatting applied',
-      ],
-      summaryLength: widget.summaryLength,
-      createdAt: DateTime.now(),
     );
   }
 
   @override
   void dispose() {
+    _openAIService.dispose();
     _animationController.dispose();
     super.dispose();
   }
@@ -110,24 +98,20 @@ class _ProcessingScreenState extends State<ProcessingScreen>
   @override
   Widget build(BuildContext context) {
     return WillPopScope(
-      onWillPop: () async => false, // Prevent back navigation during processing
+      onWillPop: () async => false,
       child: Scaffold(
         backgroundColor: AppColors.background,
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // Animated processing circle
               RotationTransition(
                 turns: _rotationAnimation,
                 child: Container(
                   width: 80,
                   height: 80,
                   decoration: BoxDecoration(
-                    border: Border.all(
-                      color: AppColors.primary,
-                      width: 4,
-                    ),
+                    border: Border.all(color: AppColors.primary, width: 4),
                     borderRadius: BorderRadius.circular(40),
                   ),
                   child: Padding(
@@ -145,7 +129,6 @@ class _ProcessingScreenState extends State<ProcessingScreen>
                 ),
               ),
               const SizedBox(height: 32),
-              // Title
               Text(
                 'Generating Summary',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
@@ -154,12 +137,11 @@ class _ProcessingScreenState extends State<ProcessingScreen>
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 12),
-              // Description
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 32),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 32),
                 child: Text(
-                  'Processing your text using AI technology...',
-                  style: const TextStyle(
+                  'Processing your text using OpenAI...',
+                  style: TextStyle(
                     color: AppColors.secondaryText,
                     fontSize: 14,
                     fontWeight: FontWeight.w400,
@@ -168,16 +150,12 @@ class _ProcessingScreenState extends State<ProcessingScreen>
                 ),
               ),
               const SizedBox(height: 20),
-              // Summary length indicator
               Container(
                 decoration: BoxDecoration(
                   color: AppColors.primary.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Text(
                   'Summary Length: ${widget.summaryLength}',
                   style: const TextStyle(

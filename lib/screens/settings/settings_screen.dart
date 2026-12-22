@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/navigation/app_route_observer.dart';
 import '../../services/database_service.dart';
 import '../my_library/my_library_screen.dart';
 
@@ -13,12 +14,60 @@ class SettingsScreen extends StatefulWidget {
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends State<SettingsScreen> {
+class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
   String _selectedTheme = 'Light';
   String _defaultLength = 'Medium';
   String _outputStyle = 'Bullets';
   String _language = 'English';
   String _fontSize = 'Medium';
+  StorageStatistics? _storageStatistics;
+  bool _isLoadingStorage = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadStorageStatistics();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route != null) appRouteObserver.subscribe(this, route);
+  }
+
+  @override
+  void didPopNext() => _loadStorageStatistics();
+
+  @override
+  void dispose() {
+    appRouteObserver.unsubscribe(this);
+    super.dispose();
+  }
+
+  Future<void> _loadStorageStatistics() async {
+    try {
+      final statistics = await DatabaseService.instance.getStorageStatistics();
+      if (!mounted) return;
+      setState(() {
+        _storageStatistics = statistics;
+        _isLoadingStorage = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _storageStatistics = null;
+        _isLoadingStorage = false;
+      });
+    }
+  }
+
+  String _formatStorageSize(int? bytes) {
+    if (bytes == null) return 'Unavailable';
+    if (bytes < 1024) return '$bytes B';
+    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
+    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -308,7 +357,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
               Text(
-                '1.2 MB • 5 notes',
+                _isLoadingStorage
+                    ? 'Calculating...'
+                    : '${_formatStorageSize(_storageStatistics?.sizeBytes)} • ${_storageStatistics?.summaryCount ?? 0} notes',
                 style: const TextStyle(
                   color: AppColors.secondaryText,
                   fontSize: 13,
@@ -321,7 +372,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
             child: LinearProgressIndicator(
-              value: 0.3,
+              value: null,
               minHeight: 8,
               backgroundColor: const Color(0xFFE2E8F0),
               valueColor: const AlwaysStoppedAnimation<Color>(
@@ -458,6 +509,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               Navigator.pop(context);
               try {
                 await DatabaseService.instance.deleteAllSummaries();
+                await _loadStorageStatistics();
                 if (!context.mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(

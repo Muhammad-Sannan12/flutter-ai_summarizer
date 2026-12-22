@@ -35,13 +35,17 @@ class _SummaryResultScreenState extends State<SummaryResultScreen> {
     if (_isSaving || _isSaved) return;
     setState(() => _isSaving = true);
     try {
-      await DatabaseService.instance.insertSummary(widget.summary);
+      final savedSummary =
+          await DatabaseService.instance.insertSummary(widget.summary);
       if (!mounted) return;
       setState(() {
         _isSaved = true;
         _isSaving = false;
       });
-      Navigator.of(context).pushNamed('/save_confirmation', arguments: widget.summary);
+      Navigator.of(context).pushNamed(
+        '/save_confirmation',
+        arguments: savedSummary,
+      );
     } catch (error) {
       if (!mounted) return;
       setState(() => _isSaving = false);

@@ -72,6 +72,7 @@ class MyApp extends StatelessWidget {
               inputText: args['inputText'] ?? '',
               summaryLength: args['summaryLength'] ?? 'Medium',
               onRetry: args['onRetry'] ?? () {},
+              message: args['message'] as String?,
             ),
           );
         }

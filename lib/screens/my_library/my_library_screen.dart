@@ -83,6 +83,48 @@ class _MyLibraryScreenState extends State<MyLibraryScreen> with RouteAware {
     }
   }
 
+  Future<void> _confirmDelete(Summary summary) async {
+    if (summary.id == null) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete Summary?'),
+        content: Text('Delete "${summary.title}" from your library?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+
+    try {
+      final deleted = await DatabaseService.instance.deleteSummary(summary.id!);
+      if (!mounted) return;
+      await _loadSummaries();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            deleted ? 'Summary deleted' : 'Summary was already deleted',
+          ),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not delete summary: $error')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -226,6 +268,18 @@ class _MyLibraryScreenState extends State<MyLibraryScreen> with RouteAware {
               Text(summary.summaryText, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.secondaryText, fontSize: 12)),
             ])),
             IconButton(icon: Icon(summary.isFavorite ? Icons.favorite : Icons.favorite_outline, color: summary.isFavorite ? AppColors.error : AppColors.secondaryText, size: 20), onPressed: () => _toggleFavorite(summary), padding: EdgeInsets.zero, constraints: const BoxConstraints()),
+            PopupMenuButton<String>(
+              padding: EdgeInsets.zero,
+              onSelected: (value) {
+                if (value == 'delete') _confirmDelete(summary);
+              },
+              itemBuilder: (context) => const [
+                PopupMenuItem<String>(
+                  value: 'delete',
+                  child: Text('Delete'),
+                ),
+              ],
+            ),
           ]),
           const SizedBox(height: 8),
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [

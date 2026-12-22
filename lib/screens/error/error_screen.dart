@@ -9,12 +9,14 @@ class ErrorScreen extends StatelessWidget {
   final String inputText;
   final String summaryLength;
   final VoidCallback onRetry;
+  final String? message;
 
   const ErrorScreen({
     super.key,
     required this.inputText,
     required this.summaryLength,
     required this.onRetry,
+    this.message,
   });
 
   @override
@@ -79,8 +81,9 @@ class ErrorScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               // Error description
-              const Text(
-                'Our AI service lost connection while analyzing your notes. Your original text is safely preserved in the editor.',
+              Text(
+                message ??
+                    'Our AI service lost connection while analyzing your notes. Your original text is safely preserved in the editor.',
                 style: TextStyle(
                   color: AppColors.secondaryText,
                   fontSize: 14,

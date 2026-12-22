@@ -25,12 +25,13 @@ class _CreateSummaryScreenState extends State<CreateSummaryScreen> {
   }
 
   void _handleGenerateSummary() {
-    if (_textController.text.isNotEmpty && mounted) {
+    final inputText = _textController.text.trim();
+    if (inputText.isNotEmpty && mounted) {
       // Navigate to processing screen with text and summary length
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (context) => ProcessingScreen(
-            inputText: _textController.text,
+            inputText: inputText,
             summaryLength: _selectedLength,
           ),
         ),
@@ -88,7 +89,7 @@ class _CreateSummaryScreenState extends State<CreateSummaryScreen> {
                   minLines: 8,
                   onChanged: (value) {
                     setState(() {
-                      _isTextEntered = value.isNotEmpty;
+                      _isTextEntered = value.trim().isNotEmpty;
                     });
                   },
                   decoration: const InputDecoration(
