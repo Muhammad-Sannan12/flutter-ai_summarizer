@@ -7,6 +7,16 @@ flutter pub get
 flutter run -d chrome --dart-define=OPENAI_API_KEY=your_api_key_here
 ```
 
+Chrome may block a direct browser request to OpenAI. For reliable API testing,
+run the app on an Android device. Chrome requires a backend proxy; configure it
+with `OPENAI_ENDPOINT`:
+
+```powershell
+flutter run -d chrome `
+  --dart-define=OPENAI_API_KEY=your_api_key_here `
+  --dart-define=OPENAI_ENDPOINT=https://your-backend.example.com/v1/responses
+```
+
 The model defaults to `gpt-6-luna`. It can be changed without editing Dart code:
 
 ```powershell

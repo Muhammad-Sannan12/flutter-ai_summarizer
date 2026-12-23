@@ -9,7 +9,6 @@ import 'screens/splash/splash_screen.dart';
 import 'screens/onboarding/onboarding_screen.dart';
 import 'screens/home/home_screen.dart';
 import 'screens/create_summary/create_summary_screen.dart';
-import 'screens/processing/processing_screen.dart';
 import 'screens/summary_result/summary_result_screen.dart';
 import 'screens/my_library/my_library_screen.dart';
 import 'screens/settings/settings_screen.dart';
@@ -18,9 +17,11 @@ import 'screens/empty_library/empty_library_screen.dart';
 import 'screens/error/error_screen.dart';
 import 'models/summary.dart';
 import 'core/navigation/app_route_observer.dart';
+import 'services/settings_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SettingsService.instance.load();
   if (kIsWeb) {
     databaseFactory = databaseFactoryFfiWeb;
   }
@@ -32,9 +33,13 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return AnimatedBuilder(
+      animation: SettingsService.instance,
+      builder: (context, _) => MaterialApp(
       title: 'NoteAI',
       theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: SettingsService.instance.themeMode,
       home: const SplashScreen(),
       debugShowCheckedModeBanner: false,
       navigatorObservers: [appRouteObserver],
@@ -67,17 +72,21 @@ class MyApp extends StatelessWidget {
         }
         if (settings.name == '/error') {
           final args = settings.arguments as Map<String, dynamic>;
+          final retry = args['onRetry'];
           return MaterialPageRoute(
             builder: (context) => ErrorScreen(
               inputText: args['inputText'] ?? '',
               summaryLength: args['summaryLength'] ?? 'Medium',
-              onRetry: args['onRetry'] ?? () {},
+              onRetry: (errorContext) {
+                if (retry is Function) retry(errorContext);
+              },
               message: args['message'] as String?,
             ),
           );
         }
         return null;
       },
+      ),
     );
   }
 }

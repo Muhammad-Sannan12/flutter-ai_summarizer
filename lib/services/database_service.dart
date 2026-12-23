@@ -1,8 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
-import 'package:sqflite_common/sqlite_api.dart'
-    show DatabaseFactory, OpenDatabaseOptions;
 import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
 import '../models/summary.dart';
@@ -40,7 +38,7 @@ class DatabaseService {
   }
 
   static const _databaseName = 'noteai.db';
-  static const _databaseVersion = 2;
+  static const _databaseVersion = 3;
   static const summariesTable = 'summaries';
 
   final DatabaseFactory? _testDatabaseFactory;
@@ -94,6 +92,7 @@ class DatabaseService {
         summaryText TEXT NOT NULL,
         keyPoints TEXT NOT NULL,
         summaryLength TEXT NOT NULL,
+        language TEXT NOT NULL DEFAULT 'English',
         createdAt TEXT NOT NULL,
         isFavorite INTEGER NOT NULL DEFAULT 0
       )
@@ -109,6 +108,11 @@ class DatabaseService {
     // Version 2 adds only query indexes; existing rows are untouched.
     if (oldVersion < 2 && newVersion >= 2) {
       await _createIndexes(db);
+    }
+    if (oldVersion < 3 && newVersion >= 3) {
+      await db.execute(
+        "ALTER TABLE $summariesTable ADD COLUMN language TEXT NOT NULL DEFAULT 'English'",
+      );
     }
   }
 

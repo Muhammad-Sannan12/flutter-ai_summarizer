@@ -8,6 +8,7 @@ class Summary {
   final String summaryText;
   final List<String> keyPoints;
   final String summaryLength;
+  final String language;
   final DateTime createdAt;
   final bool isFavorite;
 
@@ -18,6 +19,7 @@ class Summary {
     required this.summaryText,
     required this.keyPoints,
     required this.summaryLength,
+    this.language = 'English',
     required this.createdAt,
     this.isFavorite = false,
   });
@@ -30,6 +32,7 @@ class Summary {
       summaryText: map['summaryText'] as String? ?? '',
       keyPoints: _decodeKeyPoints(map['keyPoints']),
       summaryLength: map['summaryLength'] as String? ?? 'Medium',
+      language: map['language'] as String? ?? 'English',
       createdAt: DateTime.tryParse(map['createdAt'] as String? ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
       isFavorite: map['isFavorite'] is bool
@@ -62,6 +65,7 @@ class Summary {
       'summaryText': summaryText,
       'keyPoints': jsonEncode(keyPoints),
       'summaryLength': summaryLength,
+      'language': language,
       'createdAt': createdAt.toIso8601String(),
       'isFavorite': isFavorite ? 1 : 0,
     };
@@ -76,6 +80,7 @@ class Summary {
         summaryText: summaryText,
         keyPoints: keyPoints,
         summaryLength: summaryLength,
+        language: language,
         createdAt: createdAt,
         isFavorite: isFavorite ?? this.isFavorite,
       );

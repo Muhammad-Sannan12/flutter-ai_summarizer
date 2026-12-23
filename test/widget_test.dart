@@ -20,6 +20,10 @@ void main() {
     // Verify that the splash screen is displayed with NoteAI text
     expect(find.text('NoteAI'), findsOneWidget);
     expect(find.text('Understand more. Study smarter.'), findsOneWidget);
+
+    // Let SplashScreen finish its scheduled navigation before the test ends.
+    await tester.pump(const Duration(milliseconds: 2500));
+    await tester.pump();
   });
 
   testWidgets('Navigation from onboarding to home works', (WidgetTester tester) async {
@@ -41,7 +45,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify home screen is displayed
-    expect(find.text('Ready to study?'), findsOneWidget);
+    expect(find.text('Your study, organized.'), findsOneWidget);
   });
 }
 

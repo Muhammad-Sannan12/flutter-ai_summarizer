@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 
 import '../models/summary.dart';
@@ -15,40 +16,42 @@ class OpenAIServiceException implements Exception {
 }
 
 class OpenAIService {
+  static const _defaultEndpoint = 'https://api.openai.com/v1/responses';
+
   OpenAIService({
     http.Client? client,
     String? apiKey,
     String? model,
     Uri? endpoint,
-    Duration timeout = const Duration(seconds: 90),
+    this.timeout = const Duration(seconds: 90),
   })  : _client = client ?? http.Client(),
         _ownsClient = client == null,
-        _apiKey = apiKey ?? const String.fromEnvironment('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'),
-        
+        _apiKey = apiKey ?? const String.fromEnvironment('OPENAI_API_KEY'),
         _model = model ??
             const String.fromEnvironment(
               'OPENAI_MODEL',
               defaultValue: 'gpt-6-luna',
             ),
-        _endpoint = endpoint ?? Uri.parse('https://api.openai.com/v1/responses'),
-        _timeout = timeout;
+        _endpoint = endpoint ?? _configuredEndpoint();
 
   final http.Client _client;
   final bool _ownsClient;
   final String _apiKey;
   final String _model;
   final Uri _endpoint;
-  final Duration _timeout;
+  final Duration timeout;
 
   Future<Summary> summarize({
     required String originalText,
     required String summaryLength,
+    String outputStyle = 'Bullets',
+    String language = 'English',
   }) async {
     final notes = originalText.trim();
     if (notes.isEmpty) {
       throw const OpenAIServiceException('Please enter notes to summarize.');
     }
-    if (_apiKey.trim().isEmpty) {
+    if (_apiKey.trim().isEmpty && _endpoint.toString() == _defaultEndpoint) {
       throw const OpenAIServiceException(
         'OpenAI is not configured. Start the app with OPENAI_API_KEY.',
       );
@@ -59,7 +62,7 @@ class OpenAIService {
 
     final requestBody = <String, Object?>{
       'model': _model,
-      'instructions': _buildInstructions(summaryLength),
+      'instructions': _buildInstructions(summaryLength, outputStyle, language),
       'input': notes,
       'text': {
         'format': {
@@ -85,21 +88,30 @@ class OpenAIService {
 
     late http.Response response;
     try {
+      final headers = <String, String>{
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      };
+      if (_apiKey.trim().isNotEmpty) {
+        headers['Authorization'] = 'Bearer $_apiKey';
+      }
       response = await _client
           .post(
             _endpoint,
-            headers: {
-              'Authorization': 'Bearer $_apiKey',
-              'Content-Type': 'application/json',
-            },
+            headers: headers,
             body: jsonEncode(requestBody),
           )
-          .timeout(_timeout);
+          .timeout(timeout);
     } on TimeoutException {
       throw const OpenAIServiceException(
         'The summarization request timed out. Please try again.',
       );
     } on http.ClientException {
+      if (kIsWeb && _endpoint.toString() == _defaultEndpoint) {
+        throw const OpenAIServiceException(
+          'Chrome could not access OpenAI directly. Run the app on Android, or configure OPENAI_ENDPOINT with a backend proxy.',
+        );
+      }
       throw const OpenAIServiceException(
         'Could not connect to OpenAI. Check your internet connection.',
       );
@@ -109,7 +121,7 @@ class OpenAIService {
       );
     }
 
-    final responseBody = _decodeObject(response.body);
+    final responseBody = _tryDecodeObject(response.body) ?? <String, dynamic>{};
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw OpenAIServiceException(_messageForStatus(response.statusCode, responseBody));
     }
@@ -146,16 +158,30 @@ class OpenAIService {
       summaryText: summaryText.trim(),
       keyPoints: rawKeyPoints.cast<String>(),
       summaryLength: summaryLength,
+      language: language,
       createdAt: DateTime.now(),
     );
   }
 
-  String _buildInstructions(String summaryLength) {
+  String _buildInstructions(
+    String summaryLength,
+    String outputStyle,
+    String language,
+  ) {
     final lengthGuidance = switch (summaryLength) {
       'Short' => 'Produce a concise summary containing only the most important information.',
       'Detailed' => 'Produce a comprehensive summary covering important explanations, definitions, examples and supporting information.',
       _ => 'Produce a balanced summary covering the main ideas and important supporting details.',
     };
+
+    final styleGuidance = switch (outputStyle) {
+      'Paragraph' => 'Write the summary as continuous, readable paragraphs and avoid bullet formatting.',
+      'Takeaways' => 'Focus on the most important lessons, conclusions and actionable learning points.',
+      _ => 'Organize the summary with meaningful bullet points where appropriate.',
+    };
+    final languageGuidance = language == 'Urdu'
+        ? 'Write the title, summary and key points in clear Urdu. Preserve technical terms, formulas and important concepts accurately.'
+        : 'Write the title, summary and key points in simple, student-friendly English.';
 
     return '''You are NoteAI, an educational summarization assistant.
 
@@ -163,6 +189,8 @@ Summarize only the notes provided by the user. Preserve the original meaning and
 
 Requested length: $summaryLength.
 $lengthGuidance
+$styleGuidance
+$languageGuidance
 
 Return only the requested structured result.''';
   }
@@ -178,6 +206,17 @@ Return only the requested structured result.''';
     throw const OpenAIServiceException(
       'OpenAI returned malformed summary data. Please try again.',
     );
+  }
+
+  Map<String, dynamic>? _tryDecodeObject(String value) {
+    try {
+      final decoded = jsonDecode(value);
+      if (decoded is Map<String, dynamic>) return decoded;
+      if (decoded is Map) return Map<String, dynamic>.from(decoded);
+    } on FormatException {
+      return null;
+    }
+    return null;
   }
 
   String? _extractOutputText(Map<String, dynamic> responseBody) {
@@ -206,6 +245,7 @@ Return only the requested structured result.''';
   String _messageForStatus(int statusCode, Map<String, dynamic> body) {
     final error = body['error'];
     final code = error is Map ? error['code']?.toString() : null;
+    final providerMessage = error is Map ? error['message']?.toString() : null;
     switch (statusCode) {
       case 401:
         return 'The OpenAI API key was rejected. Check your configuration.';
@@ -220,8 +260,22 @@ Return only the requested structured result.''';
         if (statusCode >= 500) {
           return 'OpenAI is temporarily unavailable. Please try again.';
         }
+        if (providerMessage != null && providerMessage.trim().isNotEmpty) {
+          return 'OpenAI error: $providerMessage';
+        }
         return 'OpenAI could not process the request (HTTP $statusCode).';
     }
+  }
+
+  static Uri _configuredEndpoint() {
+    const configured = String.fromEnvironment('OPENAI_ENDPOINT');
+    final value = configured.trim();
+    if (value.isEmpty) return Uri.parse(_defaultEndpoint);
+    final parsed = Uri.tryParse(value);
+    if (parsed != null && (parsed.scheme == 'https' || parsed.scheme == 'http')) {
+      return parsed;
+    }
+    return Uri.parse(_defaultEndpoint);
   }
 
   void dispose() {

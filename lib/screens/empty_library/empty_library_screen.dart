@@ -11,9 +11,9 @@ class EmptyLibraryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
         title: const Text(
           'My Library',
@@ -29,7 +29,7 @@ class EmptyLibraryScreen extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: const Color(0xFFF0F4FF),
+                color: AppColors.softPrimary,
                 borderRadius: BorderRadius.circular(16),
               ),
               child: const Text(
@@ -55,8 +55,15 @@ class EmptyLibraryScreen extends StatelessWidget {
                 width: 80,
                 height: 80,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF0F4FF),
-                  borderRadius: BorderRadius.circular(16),
+                  color: AppColors.softPrimary,
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x12000000),
+                      blurRadius: 22,
+                      offset: Offset(0, 12),
+                    ),
+                  ],
                 ),
                 child: const Icon(
                   Icons.bookmark_outline,
@@ -122,7 +129,7 @@ class EmptyLibraryScreen extends StatelessWidget {
       ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: 1,
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         type: BottomNavigationBarType.fixed,
         items: const [
           BottomNavigationBarItem(

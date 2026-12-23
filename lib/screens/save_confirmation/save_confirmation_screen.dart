@@ -19,7 +19,7 @@ class SaveConfirmationScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: AppColors.mainText),
@@ -36,7 +36,7 @@ class SaveConfirmationScreen extends StatelessWidget {
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -55,15 +55,15 @@ class SaveConfirmationScreen extends StatelessWidget {
                 children: [
                   Container(
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF0F4FF),
-                      borderRadius: BorderRadius.circular(4),
+                      color: AppColors.softPrimary,
+                      borderRadius: BorderRadius.circular(10),
                     ),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
                       vertical: 4,
                     ),
-                    child: const Text(
-                      'Medium',
+                    child: Text(
+                      summary.summaryLength,
                       style: TextStyle(
                         color: AppColors.primary,
                         fontSize: 11,
@@ -74,15 +74,15 @@ class SaveConfirmationScreen extends StatelessWidget {
                   const SizedBox(width: 6),
                   Container(
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF0F4FF),
-                      borderRadius: BorderRadius.circular(4),
+                      color: AppColors.warm,
+                      borderRadius: BorderRadius.circular(10),
                     ),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
                       vertical: 4,
                     ),
                     child: const Text(
-                      'Bullets',
+                      'Saved offline',
                       style: TextStyle(
                         color: AppColors.primary,
                         fontSize: 11,
@@ -96,12 +96,9 @@ class SaveConfirmationScreen extends StatelessWidget {
               // Statistics
               Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: const Color(0xFFE2E8F0),
-                    width: 1,
-                  ),
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppColors.border),
                 ),
                 padding: const EdgeInsets.all(16),
                 child: Row(
@@ -186,12 +183,9 @@ class SaveConfirmationScreen extends StatelessWidget {
               const SizedBox(height: 12),
               Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: const Color(0xFFE2E8F0),
-                    width: 1,
-                  ),
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppColors.border),
                 ),
                 padding: const EdgeInsets.all(16),
                 child: Text(
@@ -209,7 +203,7 @@ class SaveConfirmationScreen extends StatelessWidget {
               Container(
                 decoration: BoxDecoration(
                   color: const Color(0xFFF0FDF4),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(16),
                   border: Border.all(
                     color: const Color(0xFFBBF7D0),
                     width: 1,
@@ -264,7 +258,7 @@ class SaveConfirmationScreen extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                   ),
                   child: const Text(

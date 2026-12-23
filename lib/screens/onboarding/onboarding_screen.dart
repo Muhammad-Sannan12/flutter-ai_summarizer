@@ -31,13 +31,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           children: [
             // Header with logo and skip
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: const EdgeInsets.fromLTRB(20, 16, 16, 12),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -48,7 +48,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         height: 36,
                         decoration: BoxDecoration(
                           color: AppColors.primary,
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(12),
                         ),
                         child: const Icon(
                           Icons.import_contacts,
@@ -140,7 +140,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
             // Next button
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+              padding: const EdgeInsets.fromLTRB(24, 12, 24, 28),
               child: SizedBox(
                 width: double.infinity,
                 height: 56,
@@ -191,11 +191,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         children: [
           // Illustration area
           Container(
-            width: 200,
-            height: 200,
+            width: 220,
+            height: 220,
             decoration: BoxDecoration(
               color: illustrationColor,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(28),
+              boxShadow: const [
+                BoxShadow(color: Color(0x12000000), blurRadius: 24, offset: Offset(0, 12)),
+              ],
             ),
             child: Icon(
               icon,

@@ -1,9 +1,11 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/navigation/app_route_observer.dart';
 import '../../services/database_service.dart';
+import '../../services/settings_service.dart';
 import '../my_library/my_library_screen.dart';
 
 /// Settings screen for app configuration and preferences.
@@ -22,11 +24,18 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
   String _fontSize = 'Medium';
   StorageStatistics? _storageStatistics;
   bool _isLoadingStorage = true;
+  String _appVersion = 'Loading...';
 
   @override
   void initState() {
     super.initState();
+    final preferences = SettingsService.instance;
+    _selectedTheme = preferences.theme;
+    _defaultLength = preferences.defaultLength;
+    _outputStyle = preferences.outputStyle;
+    _language = preferences.language;
     _loadStorageStatistics();
+    _loadAppVersion();
   }
 
   @override
@@ -69,12 +78,18 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
     return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
   }
 
+  Future<void> _loadAppVersion() async {
+    final info = await PackageInfo.fromPlatform();
+    if (!mounted) return;
+    setState(() => _appVersion = '${info.version}+${info.buildNumber}');
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
         title: const Text(
           'Settings',
@@ -104,6 +119,7 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
                 selectedValue: _selectedTheme,
                 onChanged: (value) {
                   setState(() => _selectedTheme = value);
+                  SettingsService.instance.setTheme(value);
                 },
               ),
               const SizedBox(height: 24),
@@ -116,6 +132,7 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
                 selectedValue: _defaultLength,
                 onChanged: (value) {
                   setState(() => _defaultLength = value);
+                  SettingsService.instance.setDefaultLength(value);
                 },
               ),
               const SizedBox(height: 12),
@@ -125,15 +142,17 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
                 selectedValue: _outputStyle,
                 onChanged: (value) {
                   setState(() => _outputStyle = value);
+                  SettingsService.instance.setOutputStyle(value);
                 },
               ),
               const SizedBox(height: 12),
               _buildSettingCard(
                 label: 'Language',
-                options: ['English'],
+                options: ['English', 'Urdu'],
                 selectedValue: _language,
                 onChanged: (value) {
                   setState(() => _language = value);
+                  SettingsService.instance.setLanguage(value);
                 },
               ),
               const SizedBox(height: 24),
@@ -159,11 +178,22 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
               const SizedBox(height: 12),
               _buildAboutCard(),
               const SizedBox(height: 24),
+              _buildSectionTitle('PREFERENCES'),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: _showResetPreferencesDialog,
+                  icon: const Icon(Icons.restore),
+                  label: const Text('Reset Preferences'),
+                ),
+              ),
+              const SizedBox(height: 24),
               // CLEAR ALL DATA Section
               Container(
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFEF2F2),
-                  borderRadius: BorderRadius.circular(12),
+                  color: const Color(0xFFFFF1F2),
+                  borderRadius: BorderRadius.circular(18),
                   border: Border.all(
                     color: const Color(0xFFFFCDCD),
                     width: 1,
@@ -182,8 +212,8 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
-                      'This will permanently delete all 5 saved summaries from your device.',
+                    Text(
+                      'This will permanently delete all ${_storageStatistics?.summaryCount ?? 0} saved summaries from your device.',
                       style: TextStyle(
                         color: AppColors.secondaryText,
                         fontSize: 13,
@@ -224,7 +254,7 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
       ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: 2,
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         type: BottomNavigationBarType.fixed,
         items: const [
           BottomNavigationBarItem(
@@ -276,10 +306,10 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: const Color(0xFFE2E8F0),
+          color: AppColors.border,
           width: 1,
         ),
       ),
@@ -308,7 +338,7 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
                           onChanged(option);
                         }
                       },
-                      backgroundColor: Colors.white,
+                      backgroundColor: AppColors.surface,
                       selectedColor: AppColors.primary,
                       labelStyle: TextStyle(
                         color: selectedValue == option
@@ -320,7 +350,7 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
                       side: BorderSide(
                         color: selectedValue == option
                             ? AppColors.primary
-                            : const Color(0xFFE2E8F0),
+                            : AppColors.border,
                         width: 1,
                       ),
                     ))
@@ -334,10 +364,10 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
   Widget _buildStorageCard() {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: const Color(0xFFE2E8F0),
+          color: AppColors.border,
           width: 1,
         ),
       ),
@@ -374,7 +404,7 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
             child: LinearProgressIndicator(
               value: null,
               minHeight: 8,
-              backgroundColor: const Color(0xFFE2E8F0),
+              backgroundColor: AppColors.border,
               valueColor: const AlwaysStoppedAnimation<Color>(
                 AppColors.primary,
               ),
@@ -384,7 +414,7 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
           ElevatedButton(
             onPressed: _showClearHistoryDialog,
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFF0F4FF),
+              backgroundColor: AppColors.softPrimary,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),
@@ -410,10 +440,10 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
   Widget _buildAboutCard() {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: const Color(0xFFE2E8F0),
+          color: AppColors.border,
           width: 1,
         ),
       ),
@@ -433,7 +463,7 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
                 ),
               ),
               Text(
-                'v1.4.0',
+                _appVersion,
                 style: const TextStyle(
                   color: AppColors.secondaryText,
                   fontSize: 13,
@@ -444,7 +474,7 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
           ),
           const SizedBox(height: 12),
           GestureDetector(
-            onTap: () {},
+            onTap: _showPrivacyDialog,
             child: const Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -466,7 +496,7 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
           ),
           const SizedBox(height: 12),
           GestureDetector(
-            onTap: () {},
+            onTap: _showAboutDialog,
             child: const Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -531,6 +561,68 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
           ),
         ],
       ),
+    );
+  }
+
+  void _showResetPreferencesDialog() {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Reset Preferences?'),
+        content: const Text(
+          'Restore Light theme, Medium length, Bullets and English? Saved summaries will not be deleted.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              await SettingsService.instance.reset();
+              if (!mounted) return;
+              setState(() {
+                _selectedTheme = 'Light';
+                _defaultLength = 'Medium';
+                _outputStyle = 'Bullets';
+                _language = 'English';
+              });
+              if (dialogContext.mounted) Navigator.pop(dialogContext);
+            },
+            child: const Text('Reset'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showPrivacyDialog() {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Privacy'),
+        content: const Text(
+          'Notes sent for summarization are sent to OpenAI. Saved summaries remain locally in SQLite. This prototype uses a direct client-side API key, which can be extracted from a distributed app.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showAboutDialog() {
+    showAboutDialog(
+      context: context,
+      applicationName: 'NoteAI',
+      applicationVersion: '1.0.0+1',
+      applicationLegalese: 'Smart Notes Summarizer',
+      children: const [
+        Text('An educational notes summarizer for clearer, faster study.'),
+      ],
     );
   }
 }

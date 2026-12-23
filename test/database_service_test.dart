@@ -118,9 +118,10 @@ void main() {
     final databasePath = join(temporaryDirectory.path, 'migration.db');
     final oldDatabase = await databaseFactoryFfiNoIsolate.openDatabase(
       databasePath,
-      version: 1,
-      onCreate: (db, version) async {
-        await db.execute('''
+      options: OpenDatabaseOptions(
+        version: 1,
+        onCreate: (db, version) async {
+          await db.execute('''
           CREATE TABLE summaries (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             title TEXT NOT NULL,
@@ -131,9 +132,11 @@ void main() {
             createdAt TEXT NOT NULL,
             isFavorite INTEGER NOT NULL DEFAULT 0
           )
-        ''');
-        await db.insert('summaries', createSummary().toMap());
-      },
+          ''');
+          final legacyValues = createSummary().toMap()..remove('language');
+          await db.insert('summaries', legacyValues);
+        },
+      ),
     );
     await oldDatabase.close();
 

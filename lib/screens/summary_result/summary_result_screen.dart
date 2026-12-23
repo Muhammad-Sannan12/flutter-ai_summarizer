@@ -116,9 +116,13 @@ class _SummaryResultScreenState extends State<SummaryResultScreen> {
             },
           ),
         ),
-        body: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+        body: Directionality(
+          textDirection: widget.summary.language == 'Urdu'
+              ? TextDirection.rtl
+              : TextDirection.ltr,
+          child: SingleChildScrollView(
+            child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -136,7 +140,7 @@ class _SummaryResultScreenState extends State<SummaryResultScreen> {
                     Container(
                       decoration: BoxDecoration(
                         color: AppColors.primary.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(10),
                       ),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
@@ -155,7 +159,7 @@ class _SummaryResultScreenState extends State<SummaryResultScreen> {
                     Container(
                       decoration: BoxDecoration(
                         color: AppColors.success.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(10),
                       ),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
@@ -191,11 +195,11 @@ class _SummaryResultScreenState extends State<SummaryResultScreen> {
                 Container(
                   decoration: BoxDecoration(
                     color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: Colors.grey.withOpacity(0.1),
-                      width: 1,
-                    ),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppColors.border),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x08000000), blurRadius: 18, offset: Offset(0, 8)),
+                    ],
                   ),
                   padding: const EdgeInsets.all(16),
                   child: Text(
@@ -262,7 +266,7 @@ class _SummaryResultScreenState extends State<SummaryResultScreen> {
                               ? AppColors.success
                               : AppColors.primary,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(14),
                           ),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
@@ -287,7 +291,7 @@ class _SummaryResultScreenState extends State<SummaryResultScreen> {
                               ? AppColors.success
                               : AppColors.primary,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(14),
                           ),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
@@ -314,7 +318,7 @@ class _SummaryResultScreenState extends State<SummaryResultScreen> {
                         width: 2,
                       ),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(14),
                       ),
                     ),
                     child: const Text(
@@ -338,7 +342,7 @@ class _SummaryResultScreenState extends State<SummaryResultScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(14),
                       ),
                     ),
                     child: const Text(
@@ -349,6 +353,7 @@ class _SummaryResultScreenState extends State<SummaryResultScreen> {
                 ),
                 const SizedBox(height: 24),
               ],
+            ),
             ),
           ),
         ),
@@ -366,7 +371,7 @@ class _SummaryResultScreenState extends State<SummaryResultScreen> {
           height: 24,
           decoration: BoxDecoration(
             color: AppColors.success.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
           ),
           child: const Icon(
             Icons.check,

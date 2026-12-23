@@ -30,7 +30,7 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -45,11 +45,14 @@ class _SplashScreenState extends State<SplashScreen> {
                   children: [
                     // App icon with rounded corners
                     Container(
-                      width: 80,
-                      height: 80,
+                      width: 88,
+                      height: 88,
                       decoration: BoxDecoration(
                         color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(26),
+                        boxShadow: const [
+                          BoxShadow(color: Color(0x305146E5), blurRadius: 24, offset: Offset(0, 12)),
+                        ],
                       ),
                       child: const Icon(
                         Icons.import_contacts,
@@ -63,8 +66,8 @@ class _SplashScreenState extends State<SplashScreen> {
                       'NoteAI',
                       style: TextStyle(
                         color: AppColors.mainText,
-                        fontSize: 32,
-                        fontWeight: FontWeight.bold,
+                      fontSize: 34,
+                        fontWeight: FontWeight.w800,
                         letterSpacing: 0.5,
                       ),
                     ),

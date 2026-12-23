@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
+import '../../services/settings_service.dart';
 import '../processing/processing_screen.dart';
 
 /// Screen for creating a new summary.
@@ -17,6 +18,12 @@ class _CreateSummaryScreenState extends State<CreateSummaryScreen> {
   final TextEditingController _textController = TextEditingController();
   bool _isTextEntered = false;
   String _selectedLength = 'Medium';
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedLength = SettingsService.instance.defaultLength;
+  }
 
   @override
   void dispose() {
@@ -44,7 +51,7 @@ class _CreateSummaryScreenState extends State<CreateSummaryScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Create Summary'),
+        title: const Text('New summary'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
@@ -52,20 +59,20 @@ class _CreateSummaryScreenState extends State<CreateSummaryScreen> {
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Title
               Text(
-                'Paste Your Text',
+                'What would you like to understand?',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 8),
               const Text(
-                'Enter the text or notes you want to summarize',
+                'Add your notes below and NoteAI will turn them into a focused study guide.',
                 style: TextStyle(
                   color: AppColors.secondaryText,
                   fontSize: 14,
@@ -77,23 +84,27 @@ class _CreateSummaryScreenState extends State<CreateSummaryScreen> {
               Container(
                 decoration: BoxDecoration(
                   color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: Colors.grey.withOpacity(0.2),
-                    width: 1,
-                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppColors.border),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x08000000),
+                      blurRadius: 18,
+                      offset: Offset(0, 8),
+                    ),
+                  ],
                 ),
                 child: TextField(
                   controller: _textController,
-                  maxLines: 10,
-                  minLines: 8,
+                  maxLines: 12,
+                  minLines: 10,
                   onChanged: (value) {
                     setState(() {
                       _isTextEntered = value.trim().isNotEmpty;
                     });
                   },
                   decoration: const InputDecoration(
-                    hintText: 'Paste your notes here...',
+                    hintText: 'Paste lecture notes, an article, or any text here…',
                     hintStyle: TextStyle(
                       color: AppColors.secondaryText,
                       fontSize: 14,
@@ -122,7 +133,7 @@ class _CreateSummaryScreenState extends State<CreateSummaryScreen> {
               const SizedBox(height: 32),
               // Summary Length Selection
               Text(
-                'Summary Length',
+                'How much detail do you need?',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w600,
                   fontSize: 16,
@@ -201,7 +212,7 @@ class _CreateSummaryScreenState extends State<CreateSummaryScreen> {
       child: Container(
         decoration: BoxDecoration(
           color: selected ? AppColors.primary : AppColors.surface,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: selected
                 ? AppColors.primary

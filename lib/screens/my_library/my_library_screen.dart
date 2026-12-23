@@ -128,17 +128,17 @@ class _MyLibraryScreenState extends State<MyLibraryScreen> with RouteAware {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
-        title: const Text('My Library', style: TextStyle(color: AppColors.mainText, fontSize: 20, fontWeight: FontWeight.bold)),
+        title: const Text('My library', style: TextStyle(color: AppColors.mainText, fontSize: 22, fontWeight: FontWeight.w800)),
         actions: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(color: const Color(0xFFF0F4FF), borderRadius: BorderRadius.circular(16)),
+              decoration: BoxDecoration(color: AppColors.softPrimary, borderRadius: BorderRadius.circular(16)),
               child: Text('${_summaries.length}', style: const TextStyle(color: AppColors.primary, fontSize: 14, fontWeight: FontWeight.w600)),
             ),
           ),
@@ -157,11 +157,11 @@ class _MyLibraryScreenState extends State<MyLibraryScreen> with RouteAware {
                   hintText: 'Search your summaries',
                   hintStyle: const TextStyle(color: AppColors.secondaryText, fontSize: 14),
                   prefixIcon: const Icon(Icons.search, color: AppColors.secondaryText, size: 20),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
-                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
-                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.primary)),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: AppColors.border)),
+                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: AppColors.border)),
+                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: AppColors.primary, width: 2)),
                   filled: true,
-                  fillColor: const Color(0xFFF8FAFC),
+                  fillColor: AppColors.surface,
                   contentPadding: const EdgeInsets.symmetric(vertical: 12),
                 ),
               ),
@@ -176,10 +176,10 @@ class _MyLibraryScreenState extends State<MyLibraryScreen> with RouteAware {
                       setState(() => _selectedFilter = filter);
                       _loadSummaries();
                     },
-                    backgroundColor: Colors.white,
+                    backgroundColor: AppColors.surface,
                     selectedColor: AppColors.primary,
                     labelStyle: TextStyle(color: _selectedFilter == filter ? Colors.white : AppColors.mainText, fontWeight: FontWeight.w600, fontSize: 13),
-                    side: BorderSide(color: _selectedFilter == filter ? AppColors.primary : const Color(0xFFE2E8F0)),
+                    side: BorderSide(color: _selectedFilter == filter ? AppColors.primary : AppColors.border),
                   ),
                 )).toList(),
               ),
@@ -202,7 +202,7 @@ class _MyLibraryScreenState extends State<MyLibraryScreen> with RouteAware {
       ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: 1,
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         type: BottomNavigationBarType.fixed,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home_outlined), label: 'Home'),
@@ -258,7 +258,7 @@ class _MyLibraryScreenState extends State<MyLibraryScreen> with RouteAware {
     return GestureDetector(
       onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SummaryResultScreen(summary: summary))),
       child: Container(
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFE2E8F0))),
+        decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border)),
         padding: const EdgeInsets.all(12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -283,7 +283,7 @@ class _MyLibraryScreenState extends State<MyLibraryScreen> with RouteAware {
           ]),
           const SizedBox(height: 8),
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            Container(decoration: BoxDecoration(color: const Color(0xFFF0F4FF), borderRadius: BorderRadius.circular(4)), padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), child: Text(summary.summaryLength, style: const TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.w500))),
+            Container(decoration: BoxDecoration(color: AppColors.softPrimary, borderRadius: BorderRadius.circular(8)), padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5), child: Text(summary.summaryLength, style: const TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.w700))),
             Text(_formatDate(summary.createdAt), style: const TextStyle(color: AppColors.secondaryText, fontSize: 11)),
           ]),
         ]),

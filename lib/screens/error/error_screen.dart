@@ -8,7 +8,7 @@ import '../../core/constants/app_colors.dart';
 class ErrorScreen extends StatelessWidget {
   final String inputText;
   final String summaryLength;
-  final VoidCallback onRetry;
+  final ValueChanged<BuildContext> onRetry;
   final String? message;
 
   const ErrorScreen({
@@ -31,11 +31,11 @@ class ErrorScreen extends StatelessWidget {
             children: [
               // App logo
               Container(
-                width: 60,
-                height: 60,
+                width: 64,
+                height: 64,
                 decoration: BoxDecoration(
                   color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(20),
                 ),
                 child: const Icon(
                   Icons.import_contacts,
@@ -71,7 +71,7 @@ class ErrorScreen extends StatelessWidget {
               const SizedBox(height: 24),
               // Error title
               const Text(
-                'Couldn\'t generate summary',
+                'We couldn\'t finish that summary',
                 style: TextStyle(
                   color: AppColors.mainText,
                   fontSize: 20,
@@ -98,7 +98,7 @@ class ErrorScreen extends StatelessWidget {
                 width: double.infinity,
                 height: 56,
                 child: ElevatedButton.icon(
-                  onPressed: onRetry,
+                  onPressed: () => onRetry(context),
                   icon: const Icon(Icons.refresh, size: 20),
                   label: const Text(
                     'Retry',

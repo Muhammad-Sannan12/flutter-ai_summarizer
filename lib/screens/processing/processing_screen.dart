@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../services/openai_service.dart';
+import '../../services/settings_service.dart';
 
 /// Processing screen shown while OpenAI generates a summary.
 class ProcessingScreen extends StatefulWidget {
@@ -53,6 +54,8 @@ class _ProcessingScreenState extends State<ProcessingScreen>
       final summary = await _openAIService.summarize(
         originalText: widget.inputText,
         summaryLength: widget.summaryLength,
+        outputStyle: SettingsService.instance.outputStyle,
+        language: SettingsService.instance.language,
       );
       if (!mounted) return;
       Navigator.of(context).pushReplacementNamed(
@@ -74,8 +77,8 @@ class _ProcessingScreenState extends State<ProcessingScreen>
         'inputText': widget.inputText,
         'summaryLength': widget.summaryLength,
         'message': message,
-        'onRetry': () {
-          Navigator.of(context).pushReplacement(
+        'onRetry': (BuildContext errorContext) {
+          Navigator.of(errorContext).pushReplacement(
             MaterialPageRoute(
               builder: (_) => ProcessingScreen(
                 inputText: widget.inputText,
@@ -108,11 +111,14 @@ class _ProcessingScreenState extends State<ProcessingScreen>
               RotationTransition(
                 turns: _rotationAnimation,
                 child: Container(
-                  width: 80,
-                  height: 80,
+                  width: 92,
+                  height: 92,
                   decoration: BoxDecoration(
                     border: Border.all(color: AppColors.primary, width: 4),
-                    borderRadius: BorderRadius.circular(40),
+                    borderRadius: BorderRadius.circular(30),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x245146E5), blurRadius: 24, offset: Offset(0, 12)),
+                    ],
                   ),
                   child: Padding(
                     padding: const EdgeInsets.all(16),
@@ -130,7 +136,7 @@ class _ProcessingScreenState extends State<ProcessingScreen>
               ),
               const SizedBox(height: 32),
               Text(
-                'Generating Summary',
+                'Making your notes clearer',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -140,7 +146,7 @@ class _ProcessingScreenState extends State<ProcessingScreen>
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 32),
                 child: Text(
-                  'Processing your text using OpenAI...',
+                  'Finding the important ideas and shaping them into a study-ready summary…',
                   style: TextStyle(
                     color: AppColors.secondaryText,
                     fontSize: 14,
