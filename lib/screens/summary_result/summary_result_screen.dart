@@ -103,7 +103,7 @@ class _SummaryResultScreenState extends State<SummaryResultScreen> {
         return false;
       },
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: AppBar(
           title: const Text('Summary Result'),
           leading: IconButton(

@@ -12,12 +12,20 @@ class SettingsService extends ChangeNotifier {
   static const _lengthKey = 'defaultLength';
   static const _styleKey = 'outputStyle';
   static const _languageKey = 'language';
+  static const _fontSizeKey = 'fontSize';
 
   SharedPreferences? _preferences;
   String theme = 'Light';
   String defaultLength = 'Medium';
   String outputStyle = 'Bullets';
   String language = 'English';
+  String fontSize = 'Medium';
+
+  double get fontSizeScale => switch (fontSize) {
+        'Small' => 0.9,
+        'Large' => 1.1,
+        _ => 1.0,
+      };
 
   ThemeMode get themeMode => switch (theme) {
         'Dark' => ThemeMode.dark,
@@ -31,6 +39,7 @@ class SettingsService extends ChangeNotifier {
     defaultLength = _preferences!.getString(_lengthKey) ?? 'Medium';
     outputStyle = _preferences!.getString(_styleKey) ?? 'Bullets';
     language = _preferences!.getString(_languageKey) ?? 'English';
+    fontSize = _preferences!.getString(_fontSizeKey) ?? 'Medium';
   }
 
   Future<void> setTheme(String value) async {
@@ -57,17 +66,25 @@ class SettingsService extends ChangeNotifier {
     await _preferences?.setString(_languageKey, value);
   }
 
+  Future<void> setFontSize(String value) async {
+    fontSize = value;
+    notifyListeners();
+    await _preferences?.setString(_fontSizeKey, value);
+  }
+
   Future<void> reset() async {
     theme = 'Light';
     defaultLength = 'Medium';
     outputStyle = 'Bullets';
     language = 'English';
+    fontSize = 'Medium';
     notifyListeners();
     await Future.wait([
       _preferences?.setString(_themeKey, theme) ?? Future.value(true),
       _preferences?.setString(_lengthKey, defaultLength) ?? Future.value(true),
       _preferences?.setString(_styleKey, outputStyle) ?? Future.value(true),
       _preferences?.setString(_languageKey, language) ?? Future.value(true),
+      _preferences?.setString(_fontSizeKey, fontSize) ?? Future.value(true),
     ]);
   }
 }

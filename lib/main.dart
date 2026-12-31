@@ -40,6 +40,12 @@ class MyApp extends StatelessWidget {
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: SettingsService.instance.themeMode,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          textScaler: TextScaler.linear(SettingsService.instance.fontSizeScale),
+        ),
+        child: child!,
+      ),
       home: const SplashScreen(),
       debugShowCheckedModeBanner: false,
       navigatorObservers: [appRouteObserver],

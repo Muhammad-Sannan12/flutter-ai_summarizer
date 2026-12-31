@@ -107,9 +107,9 @@ class OpenAIService {
         'The summarization request timed out. Please try again.',
       );
     } on http.ClientException {
-      if (kIsWeb && _endpoint.toString() == _defaultEndpoint) {
+      if (kIsWeb && _endpoint.host == '127.0.0.1' && _endpoint.port == 8787) {
         throw const OpenAIServiceException(
-          'Chrome could not access OpenAI directly. Run the app on Android, or configure OPENAI_ENDPOINT with a backend proxy.',
+          'The local OpenAI proxy is not running. Start it with: dart run tool/openai_proxy.dart',
         );
       }
       throw const OpenAIServiceException(
@@ -270,7 +270,11 @@ Return only the requested structured result.''';
   static Uri _configuredEndpoint() {
     const configured = String.fromEnvironment('OPENAI_ENDPOINT');
     final value = configured.trim();
-    if (value.isEmpty) return Uri.parse(_defaultEndpoint);
+    if (value.isEmpty) {
+      return kIsWeb
+          ? Uri.parse('http://127.0.0.1:8787/v1/responses')
+          : Uri.parse(_defaultEndpoint);
+    }
     final parsed = Uri.tryParse(value);
     if (parsed != null && (parsed.scheme == 'https' || parsed.scheme == 'http')) {
       return parsed;

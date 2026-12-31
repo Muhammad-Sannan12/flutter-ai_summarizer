@@ -48,8 +48,9 @@ class _CreateSummaryScreenState extends State<CreateSummaryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('New summary'),
         leading: IconButton(
@@ -71,10 +72,10 @@ class _CreateSummaryScreenState extends State<CreateSummaryScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Add your notes below and NoteAI will turn them into a focused study guide.',
                 style: TextStyle(
-                  color: AppColors.secondaryText,
+                  color: scheme.onSurface.withOpacity(0.65),
                   fontSize: 14,
                   fontWeight: FontWeight.w400,
                 ),
@@ -83,9 +84,9 @@ class _CreateSummaryScreenState extends State<CreateSummaryScreen> {
               // Text input field
               Container(
                 decoration: BoxDecoration(
-                  color: AppColors.surface,
+                  color: scheme.surface,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: scheme.outlineVariant),
                   boxShadow: const [
                     BoxShadow(
                       color: Color(0x08000000),
@@ -103,18 +104,18 @@ class _CreateSummaryScreenState extends State<CreateSummaryScreen> {
                       _isTextEntered = value.trim().isNotEmpty;
                     });
                   },
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     hintText: 'Paste lecture notes, an article, or any text here…',
                     hintStyle: TextStyle(
-                      color: AppColors.secondaryText,
+                      color: scheme.onSurface.withOpacity(0.5),
                       fontSize: 14,
                       fontWeight: FontWeight.w400,
                     ),
                     border: InputBorder.none,
                     contentPadding: EdgeInsets.all(16),
                   ),
-                  style: const TextStyle(
-                    color: AppColors.mainText,
+                  style: TextStyle(
+                    color: scheme.onSurface,
                     fontSize: 14,
                     fontWeight: FontWeight.w400,
                   ),
@@ -124,8 +125,8 @@ class _CreateSummaryScreenState extends State<CreateSummaryScreen> {
               // Character count info
               Text(
                 '${_textController.text.length} characters',
-                style: const TextStyle(
-                  color: AppColors.secondaryText,
+                style: TextStyle(
+                  color: scheme.onSurface.withOpacity(0.6),
                   fontSize: 12,
                   fontWeight: FontWeight.w400,
                 ),
@@ -203,6 +204,7 @@ class _CreateSummaryScreenState extends State<CreateSummaryScreen> {
     required String value,
     required bool selected,
   }) {
+    final scheme = Theme.of(context).colorScheme;
     return GestureDetector(
       onTap: () {
         setState(() {
@@ -211,12 +213,12 @@ class _CreateSummaryScreenState extends State<CreateSummaryScreen> {
       },
       child: Container(
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary : AppColors.surface,
+          color: selected ? scheme.primary : scheme.surface,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: selected
                 ? AppColors.primary
-                : Colors.grey.withOpacity(0.2),
+                : scheme.outlineVariant,
             width: 2,
           ),
         ),
@@ -225,7 +227,7 @@ class _CreateSummaryScreenState extends State<CreateSummaryScreen> {
           label,
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: selected ? Colors.white : AppColors.mainText,
+            color: selected ? scheme.onPrimary : scheme.onSurface,
             fontSize: 14,
             fontWeight: FontWeight.w600,
           ),

@@ -128,9 +128,9 @@ class _MyLibraryScreenState extends State<MyLibraryScreen> with RouteAware {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         title: const Text('My library', style: TextStyle(color: AppColors.mainText, fontSize: 22, fontWeight: FontWeight.w800)),
         actions: [
@@ -202,7 +202,7 @@ class _MyLibraryScreenState extends State<MyLibraryScreen> with RouteAware {
       ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: 1,
-        backgroundColor: AppColors.surface,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         type: BottomNavigationBarType.fixed,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home_outlined), label: 'Home'),

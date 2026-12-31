@@ -2,9 +2,13 @@
 
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/navigation/app_route_observer.dart';
+import '../../models/summary.dart';
+import '../../services/database_service.dart';
 import '../create_summary/create_summary_screen.dart';
 import '../my_library/my_library_screen.dart';
 import '../settings/settings_screen.dart';
+import '../summary_result/summary_result_screen.dart';
 
 /// Home dashboard where users can see their notes and summaries.
 /// Displays recent summaries and provides quick actions.
@@ -15,13 +19,61 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with RouteAware {
+  List<Summary> _recentSummaries = [];
+  int _savedCount = 0;
+  int _averageReduction = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDashboard();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route != null) appRouteObserver.subscribe(this, route);
+  }
+
+  @override
+  void didPopNext() => _loadDashboard();
+
+  @override
+  void dispose() {
+    appRouteObserver.unsubscribe(this);
+    super.dispose();
+  }
+
+  Future<void> _loadDashboard() async {
+    try {
+      final all = await DatabaseService.instance.getSummaries();
+      final recent = await DatabaseService.instance.getSummaries(filter: 'Recent');
+      if (!mounted) return;
+      final reductions = all
+          .where((summary) => summary.originalWordCount > 0)
+          .map((summary) => ((summary.originalWordCount - summary.summaryWordCount) /
+              summary.originalWordCount *
+              100))
+          .toList();
+      setState(() {
+        _recentSummaries = recent.take(2).toList();
+        _savedCount = all.length;
+        _averageReduction = reductions.isEmpty
+            ? 0
+            : (reductions.reduce((a, b) => a + b) / reductions.length).round();
+      });
+    } catch (_) {
+      // The dashboard remains usable if the local database is unavailable.
+    }
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         title: Row(
           children: [
@@ -161,14 +213,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   Expanded(
                     child: _buildStatCard(
                       label: 'Saved Summaries',
-                      value: '4',
+                      value: '$_savedCount',
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: _buildStatCard(
                       label: 'Avg. Reduction',
-                      value: '42%',
+                      value: '$_averageReduction%',
                     ),
                   ),
                 ],
@@ -203,19 +255,15 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 12),
               // Recent summary items
-              _buildSummaryItem(
-                title: 'Photosynthesis Basics',
-                description: 'Plants turn sunlight, water and carbon dioxide into glucose and oxygen inside...',
-                tags: const ['Medium', 'Bullets'],
-                date: 'Today',
-              ),
-              const SizedBox(height: 12),
-              _buildSummaryItem(
-                title: 'Operating Systems Notes',
-                description: 'Processes, threads, CPU scheduling algorithms, and context switching...',
-                tags: const ['Detailed'],
-                date: 'Yesterday',
-              ),
+              if (_recentSummaries.isEmpty)
+                _buildNoRecentSummaries()
+              else
+                ..._recentSummaries.map(
+                  (summary) => Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: _buildSavedSummaryItem(summary),
+                  ),
+                ),
               const SizedBox(height: 40),
             ],
           ),
@@ -223,7 +271,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: 0,
-        backgroundColor: AppColors.surface,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         type: BottomNavigationBarType.fixed,
         items: const [
           BottomNavigationBarItem(
@@ -299,103 +347,67 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildSummaryItem({
-    required String title,
-    required String description,
-    required List<String> tags,
-    required String date,
-  }) {
+  Widget _buildNoRecentSummaries() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: const Text(
+        'Your saved summaries will appear here.',
+        style: TextStyle(color: AppColors.secondaryText, fontSize: 13),
+      ),
+    );
+  }
+
+  Widget _buildSavedSummaryItem(Summary summary) {
     return GestureDetector(
-      onTap: () {},
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => SummaryResultScreen(summary: summary)),
+      ),
       child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: AppColors.border),
         ),
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: const TextStyle(
-                          color: AppColors.mainText,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        description,
-                        style: const TextStyle(
-                          color: AppColors.secondaryText,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w400,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
+            const Icon(Icons.article_outlined, color: AppColors.primary),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    summary.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.mainText,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
-                const Icon(
-                  Icons.arrow_forward_ios,
-                  size: 16,
-                  color: AppColors.secondaryText,
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: tags
-                      .asMap()
-                      .entries
-                      .map((entry) => Padding(
-                            padding: EdgeInsets.only(
-                              right: entry.key < tags.length - 1 ? 8 : 0,
-                            ),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: AppColors.softPrimary,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
-                              ),
-                              child: Text(
-                                entry.value,
-                                style: const TextStyle(
-                                  color: AppColors.primary,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                          ))
-                      .toList(),
-                ),
-                Text(
-                  date,
-                  style: const TextStyle(
-                    color: AppColors.secondaryText,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w400,
+                  const SizedBox(height: 4),
+                  Text(
+                    summary.summaryText,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.secondaryText,
+                      fontSize: 12,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
+            const Icon(Icons.chevron_right, color: AppColors.secondaryText),
           ],
         ),
       ),

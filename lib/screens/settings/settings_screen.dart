@@ -34,6 +34,7 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
     _defaultLength = preferences.defaultLength;
     _outputStyle = preferences.outputStyle;
     _language = preferences.language;
+    _fontSize = preferences.fontSize;
     _loadStorageStatistics();
     _loadAppVersion();
   }
@@ -86,21 +87,22 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
-        title: const Text(
+        title: Text(
           'Settings',
           style: TextStyle(
-            color: AppColors.mainText,
+            color: scheme.onSurface,
             fontSize: 20,
             fontWeight: FontWeight.bold,
           ),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.mainText),
+          icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -165,6 +167,7 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
                 selectedValue: _fontSize,
                 onChanged: (value) {
                   setState(() => _fontSize = value);
+                  SettingsService.instance.setFontSize(value);
                 },
               ),
               const SizedBox(height: 24),
@@ -254,7 +257,7 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
       ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: 2,
-        backgroundColor: AppColors.surface,
+        backgroundColor: scheme.surface,
         type: BottomNavigationBarType.fixed,
         items: const [
           BottomNavigationBarItem(
@@ -289,8 +292,8 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
   Widget _buildSectionTitle(String title) {
     return Text(
       title,
-      style: const TextStyle(
-        color: AppColors.primary,
+      style: TextStyle(
+        color: Theme.of(context).colorScheme.primary,
         fontSize: 12,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.5,
@@ -304,12 +307,13 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
     required String selectedValue,
     required Function(String) onChanged,
   }) {
+    final scheme = Theme.of(context).colorScheme;
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: scheme.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: AppColors.border,
+          color: scheme.outlineVariant,
           width: 1,
         ),
       ),
@@ -319,8 +323,8 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
         children: [
           Text(
             label,
-            style: const TextStyle(
-              color: AppColors.mainText,
+            style: TextStyle(
+              color: scheme.onSurface,
               fontSize: 14,
               fontWeight: FontWeight.w600,
             ),
@@ -338,19 +342,19 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
                           onChanged(option);
                         }
                       },
-                      backgroundColor: AppColors.surface,
+                      backgroundColor: scheme.surface,
                       selectedColor: AppColors.primary,
                       labelStyle: TextStyle(
                         color: selectedValue == option
-                            ? Colors.white
-                            : AppColors.mainText,
+                            ? scheme.onPrimary
+                            : scheme.onSurface,
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
                       ),
                       side: BorderSide(
                         color: selectedValue == option
                             ? AppColors.primary
-                            : AppColors.border,
+                            : scheme.outlineVariant,
                         width: 1,
                       ),
                     ))
@@ -362,12 +366,13 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
   }
 
   Widget _buildStorageCard() {
+    final scheme = Theme.of(context).colorScheme;
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: scheme.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: AppColors.border,
+          color: scheme.outlineVariant,
           width: 1,
         ),
       ),
@@ -378,10 +383,10 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+                    Text(
                 'Local Storage Usage',
                 style: TextStyle(
-                  color: AppColors.mainText,
+                  color: scheme.onSurface,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
@@ -390,8 +395,8 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
                 _isLoadingStorage
                     ? 'Calculating...'
                     : '${_formatStorageSize(_storageStatistics?.sizeBytes)} • ${_storageStatistics?.summaryCount ?? 0} notes',
-                style: const TextStyle(
-                  color: AppColors.secondaryText,
+                style: TextStyle(
+                  color: scheme.onSurface.withOpacity(0.65),
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
                 ),
@@ -404,7 +409,7 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
             child: LinearProgressIndicator(
               value: null,
               minHeight: 8,
-              backgroundColor: AppColors.border,
+              backgroundColor: scheme.outlineVariant,
               valueColor: const AlwaysStoppedAnimation<Color>(
                 AppColors.primary,
               ),
@@ -438,12 +443,13 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
   }
 
   Widget _buildAboutCard() {
+    final scheme = Theme.of(context).colorScheme;
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: scheme.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: AppColors.border,
+          color: scheme.outlineVariant,
           width: 1,
         ),
       ),
@@ -454,18 +460,18 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Version',
                 style: TextStyle(
-                  color: AppColors.mainText,
+                  color: scheme.onSurface,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
               ),
               Text(
                 _appVersion,
-                style: const TextStyle(
-                  color: AppColors.secondaryText,
+                style: TextStyle(
+                  color: scheme.onSurface.withOpacity(0.65),
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
                 ),
@@ -475,13 +481,13 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
           const SizedBox(height: 12),
           GestureDetector(
             onTap: _showPrivacyDialog,
-            child: const Row(
+            child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
                   'Privacy Policy',
                   style: TextStyle(
-                    color: AppColors.mainText,
+                    color: scheme.onSurface,
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                   ),
@@ -489,7 +495,7 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
                 Icon(
                   Icons.arrow_forward_ios,
                   size: 16,
-                  color: AppColors.secondaryText,
+                  color: scheme.onSurface.withOpacity(0.65),
                 ),
               ],
             ),
@@ -497,13 +503,13 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
           const SizedBox(height: 12),
           GestureDetector(
             onTap: _showAboutDialog,
-            child: const Row(
+            child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
                   'About NoteAI',
                   style: TextStyle(
-                    color: AppColors.mainText,
+                    color: scheme.onSurface,
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                   ),
@@ -511,7 +517,7 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
                 Icon(
                   Icons.arrow_forward_ios,
                   size: 16,
-                  color: AppColors.secondaryText,
+                  color: scheme.onSurface.withOpacity(0.65),
                 ),
               ],
             ),
@@ -524,23 +530,23 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
   void _showClearHistoryDialog() {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Clear History?'),
         content: const Text(
           'This will permanently delete all saved summaries. This action cannot be undone.',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Cancel'),
           ),
           ElevatedButton(
             onPressed: () async {
-              Navigator.pop(context);
+              Navigator.pop(dialogContext);
               try {
                 await DatabaseService.instance.deleteAllSummaries();
                 await _loadStorageStatistics();
-                if (!context.mounted) return;
+                if (!mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     content: Text('History cleared successfully'),
@@ -548,7 +554,7 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
                   ),
                 );
               } catch (error) {
-                if (!context.mounted) return;
+                if (!mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text('Could not clear history: $error')),
                 );
@@ -586,6 +592,7 @@ class _SettingsScreenState extends State<SettingsScreen> with RouteAware {
                 _defaultLength = 'Medium';
                 _outputStyle = 'Bullets';
                 _language = 'English';
+                _fontSize = 'Medium';
               });
               if (dialogContext.mounted) Navigator.pop(dialogContext);
             },
